@@ -19,7 +19,28 @@ import net.minecraft.world.phys.Vec3;
 public final class Arena implements ModInitializer {
     static final int ROOMS = 60; static final Deque<Game1> WAIT = new ArrayDeque<>(); static final List<Game1> DONE = new ArrayList<>(); static final Game1[] NOW = new Game1[ROOMS]; static int tick; static long t0;
     static final class Game1 { double lastHp; Map<GMob, Double> was = new IdentityHashMap<>(); String key, kind; Sect sect; int lv; String[] ids; int room, t; Fighter f; List<GMob> foes = new ArrayList<>(); Drive.Bot bot; Set<String> seen = new TreeSet<>(); int hurt; double last; boolean won; double sec, took; }
-    @Override public void onInitialize() { if (System.getenv("GURYONG_ARENA") == null) return; ServerTickEvents.END_SERVER_TICK.register(s -> { try { if (System.getenv("GURYONG_ARENA").equals("quest")) quest(s); else step(s); } catch (Throwable t) { t.printStackTrace(); end(1); } }); }
+    @Override public void onInitialize() { if (System.getenv("GURYONG_ARENA") == null) return; ServerTickEvents.END_SERVER_TICK.register(s -> { try { switch (System.getenv("GURYONG_ARENA")) { case "quest" -> quest(s); case "place", "play" -> script(s); default -> step(s); } } catch (Throwable t) { t.printStackTrace(); end(1); } }); }
+    // ── 진짜로 접속한 것과 같은 사람 하나로 순서대로 해 보는 점검
+    record Todo(int rest, Runnable run) {} static final Deque<Todo> TODO = new ArrayDeque<>(); static int hold; static final List<io.netty.channel.embedded.EmbeddedChannel> WIRE = new ArrayList<>(); static final List<String> BAD = new ArrayList<>(); static int most;
+    static void then(int wait, Runnable r) { TODO.add(new Todo(wait, r)); }
+    static ServerPlayer join(MinecraftServer s, String n) { var g = new GameProfile(UUID.nameUUIDFromBytes(n.getBytes()), n); var k = net.minecraft.server.network.CommonListenerCookie.createInitial(g, false); ServerPlayer p = new ServerPlayer(s, s.overworld(), g, k.clientInformation()); var c = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND); WIRE.add(new io.netty.channel.embedded.EmbeddedChannel(c)); s.getPlayerList().placeNewPlayer(c, p, k); return p; }
+    static void script(MinecraftServer s) {
+        if (tick++ == 0) { t0 = System.nanoTime(); s.tickRateManager().requestGameToSprint(2000000); join(s, "막내"); if (System.getenv("GURYONG_ARENA").equals("place")) place(s); else play(s); return; }
+        for (var c : WIRE) c.releaseOutbound(); if (!ready(s)) { if (++late % 2000 == 0) System.out.println("ARENA 땅을 기다리는 중 " + s.getPlayerList().getPlayers().getFirst().blockPosition() + " 남은 일 " + TODO.size()); try { Thread.sleep(2); } catch (InterruptedException e) { return; } return; } if (hold-- > 0) return; Todo t = TODO.poll(); if (t == null) { System.out.printf("ARENA 끝 %d틱 %.0f초 실패 %d%n", tick, (System.nanoTime() - t0) / 1e9, Drive.bad); end(Drive.bad == 0 ? 0 : 3); } hold = t.rest; t.run.run();
+    }
+    static int late; /** 둘레의 땅이 다 불러와져야 시간이 간다. */
+    static boolean ready(MinecraftServer s) { ServerPlayer p = s.getPlayerList().getPlayers().getFirst(); p.level().getChunkSource().move(p); var c = p.chunkPosition(); for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) if (!p.level().getChunkSource().isPositionTicking(net.minecraft.world.level.ChunkPos.pack(c.x() + x, c.z() + z))) return false; return true; }
+    static void place(MinecraftServer s) {
+        then(5, () -> { Fighter f = Drive.me(s); f.d.started = true; Drive.grow(f, 60, Sect.CHEONGSONG); f.p.setGameMode(GameType.CREATIVE); }); List<String> all = new ArrayList<>(Drive.spots("npc.")); all.addAll(Drive.spots("boss.")); all.addAll(Drive.spots("yong.")); all.removeIf(k -> Game.marks().get(k).getX() > 5000 || System.getenv("ONLY") != null && !k.equals(System.getenv("ONLY")));
+        for (String k : all) { String[] r = {""}; then(26, () -> { Game.world.bossAt.clear(); Drive.to(Drive.me(s), k); }); then(0, () -> { r[0] = Drive.look(Drive.me(s), k); if (!r[0].isEmpty()) hold = 30; }); then(26, () -> {}); then(0, () -> { r[0] = Drive.look(Drive.me(s), k); if (!r[0].isEmpty()) BAD.add(k + " " + r[0]); most = Math.max(most, Drive.count(s)); }); }
+        then(0, () -> { Drive.ok("사람·우두머리·비석 자리 " + all.size() + "곳", BAD.isEmpty(), BAD); Drive.ok("온 땅을 돌아도 쌓이지 않는 엔티티", Drive.count(s) < 60 && most < 90, "가장 많을 때 " + most + ", 지금 " + Drive.count(s)); Drive.ok("장식 엔티티·블록엔티티 0", Drive.decor(s) == 0, Drive.decor(s)); });
+    }
+    static void play(MinecraftServer s) {
+        then(5, () -> { Fighter f = Drive.me(s); f.d.started = true; Drive.grow(f, 30, Sect.CHEONGSONG); f.p.setGameMode(GameType.ADVENTURE); Drive.guest(s, "한솔"); }); then(0, () -> Drive.group(s));
+        Map<String, java.util.function.Consumer<MinecraftServer>> at = new LinkedHashMap<>(); at.put("market", Drive::market); at.put("town", Drive::town); at.put("smith", Drive::smith); at.put("pyo", Drive::pyo); at.forEach((k, f) -> { then(30, () -> Drive.to(Drive.me(s), Drive.who(k))); then(30, () -> f.accept(s)); }); then(5, () -> Drive.pyoEnd(s));
+        for (int i = 0; i < 2; i++) { int r = i; then(30, () -> Drive.to(Drive.me(s), Drive.who("rift"))); then(40, () -> Drive.riftIn(s, r)); then(60, () -> Drive.riftLoot(s, r)); then(20, () -> Drive.riftOut(s, r)); for (int k = 0; k < 12; k++) then(20, () -> Drive.heal(s)); then(10, () -> Drive.riftEnd(s, r)); }
+        then(30, () -> Drive.to(Drive.me(s), Drive.who("tower"))); then(20, () -> Drive.towerIn(s)); boolean[] done = {false}; for (int i = 0; i < 60; i++) then(0, () -> { if (!done[0]) { done[0] = Drive.towerStep(s); hold = 20; } }); then(20, () -> Drive.towerEnd(s)); then(0, () -> Drive.keep(s));
+    }
     // ── 의뢰 전부를 진짜 땅에서 처음부터 끝까지
     static Vec3 lastAt; static double walk, walkMain; static Fighter me; static int qi, qn, qw; static String ql = ""; static final List<String> STUCK = new ArrayList<>();
     static void quest(MinecraftServer s) {

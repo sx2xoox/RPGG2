@@ -55,7 +55,7 @@ public final class Terrain {
     static Pad pad(Region g, double x, double z, double r, double blend, double y) { return new Pad(x + g.dx(), z + g.dz(), r, blend, y); }
     /** 문파 본산 자리: 청송검문, 흑철도방, 백련암, 비연각, 현음곡. */
     public static final int[][] SECTS = {{-350, -1150}, {1062, -142}, {-640, 268}, {-640, -1334}, {-745, 1152}};
-    static final List<Pad> PADS = List.of(pad(MU, -430, -78, 44, 26, 118), pad(TA, -450, 440, 40, 30, 84), pad(TA, -440, 480, 46, 24, 84), pad(BU, 450, -462, 30, 24, 128), pad(HO, 96, -548, 24, 18, 96), pad(JU, 430, 62, 22, 20, 82), pad(GW, 470, 470, 26, 16, 66), pad(HE, -470, -486, 13, 9, 65), pad(GW, 388, 388, 18, 16, 74), pad(UN, -20, 452, 22, 12, 64), new Pad(-160, 1000, 27, 24, 82), pad(JU, 540, 74, 24, 16, 84), pad(HO, 98, -424, 17, 9, 75), pad(BU, 452, -520, 24, 18, 134), pad(HE, -440, -440, 12, 10, 67),
+    static final List<Pad> PADS = List.of(pad(MU, -430, -78, 44, 26, 118), pad(TA, -450, 440, 40, 30, 84), pad(TA, -440, 480, 46, 24, 84), pad(BU, 450, -462, 30, 24, 128), pad(HO, 96, -548, 24, 18, 84), pad(JU, 430, 62, 22, 20, 82), pad(GW, 470, 470, 26, 16, 66), pad(HE, -470, -486, 13, 9, 65), pad(GW, 388, 388, 18, 16, 74), pad(UN, -20, 452, 22, 12, 64), new Pad(-160, 1000, 27, 24, 82), pad(JU, 540, 74, 24, 16, 84), pad(HO, 98, -424, 17, 9, 75), pad(BU, 452, -520, 24, 18, 134), pad(HE, -440, -440, 12, 10, 67),
         new Pad(0, -130, 168, 46, 73), new Pad(-350, -1150, 42, 34, 112), new Pad(1062, -142, 38, 28, 90), new Pad(-640, 268, 40, 28, 74), new Pad(-640, -1334, 38, 26, 124), new Pad(-745, 1152, 38, 30, 78));
 
     record P(double x, double z, double y) {}
