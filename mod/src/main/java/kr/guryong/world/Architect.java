@@ -72,10 +72,13 @@ public final class Architect {
         if (sign != null) a.prop(0, H - 1, 2, "hyeonpan_" + sign, 0); String l = old ? "deungrong_old" : "deungrong_red"; a.prop(-half + 2, H - 2, 1, l, 0); a.prop(half - 2, H - 2, 1, l, 0);
         reserve(x - half - 3, z - half - 3, x + half + 3, z + half + 3); bp.built.add(new Blueprint.Built("문루 " + sign, x + sx, a.oy, z + sz, half, 1, bp.hash)); bp.hash = h0 * 31 + bp.hash;
     }
+    int pv, pg;
     void pavilion(String name, int x, int z, int rot, int half, String roof, boolean old) {
-        Spec s = spec(name).roof(roof).shape(Shape.HIP).size(1, 1, half * 2, 4).ov(3).steep(1.25, 1.5).open().porch(false); if (old) { s.ruin(.1); s.roof = roof; } hall(x, z, rot, s);
-        String n = old ? "nangan_old" : "nangan_red"; for (int k = -half + 1; k < half; k++) { a.set(k, 0, -half, a.fence(n, false, true, false, true)); a.set(-half, 0, k, a.fence(n, true, false, true, false)); a.set(half, 0, k, a.fence(n, true, false, true, false)); }
-        a.prop(0, 0, 0, "soban", 0); a.prop(1, 0, 0, "bangseok", 0); a.prop(-1, 0, 0, "bangseok", 0); a.prop(0, 4, 0, old ? "deungrong_old" : "deungrong_red", 0);
+        int q = pv++ * 5 % 288, plat = 1 + q % 3, tilt = q / 3 % 4, fur = q / 12 % 6, open = q / 72 % 4; boolean brown = !old && (q & 1) == 1;
+        Spec s = spec(name).roof(roof).shape(Shape.HIP).size(1, 1, half * 2, 4).ov(3).steep(1.0 + .15 * tilt, roof.equals("choga") ? 0 : 1.0 + .25 * (3 - tilt)).open().porch(false).plat(plat); if (brown) s.col("brown"); if (old) { s.ruin(.1); s.roof = roof; s.plat = plat; } hall(x, z, rot, s);
+        String n = old ? "nangan_old" : "nangan_red", l = old ? "deungrong_old" : open % 2 == 0 ? "deungrong_red" : "deungrong_blue"; for (int k = -half + 1; k < half; k++) { if (open != 1) a.set(k, 0, -half, a.fence(n, false, true, false, true)); if (open != 2) a.set(-half, 0, k, a.fence(n, true, false, true, false)); if (open != 3) a.set(half, 0, k, a.fence(n, true, false, true, false)); }
+        switch (fur) { case 0 -> { a.prop(0, 0, 0, "soban", 0); a.prop(1, 0, 0, "bangseok", 0); a.prop(-1, 0, 0, "bangseok", 0); } case 1 -> { a.prop(0, 0, -1, "soban", 1); a.prop(0, 0, 0, "bangseok", 0); a.prop(1, 0, -1, "jangdok_big", 0); } case 2 -> { a.prop(-1, 0, 0, "pyeongsang", 0); a.prop(1, 0, 1, "bangseok", 0); } case 3 -> { a.prop(0, 0, 0, "hwaro", 0); a.prop(1, 0, 0, "bangseok", 1); a.prop(0, 0, 1, "bangseok", 0); a.prop(-1, 0, 0, "bangseok", 3); } case 4 -> { a.prop(1, 0, 0, "soban", 0); a.prop(1, 0, 1, "bangseok", 0); a.prop(-1, 0, -1, "chaekjang", 0); } default -> { a.prop(-1, 0, -1, "jimjak", 0); a.prop(0, 0, 0, "bangseok", 0); a.prop(1, 0, 0, "bangseok", 0); } }
+        a.prop(0, 4, 0, l, 0);
     }
     /** 길가 등. 고을 가까이는 촘촘하게, 들길은 드문드문. */
     void lampsAlong() {
@@ -93,9 +96,9 @@ public final class Architect {
     Blueprint build() {
         frame(Region.CHEONGHA); town(); fields(); frame(null); harbor(); for (int[] q : Terrain.BRIDGES) bridge(q[0], q[1], q[2]); sx = -372; sz = 1096; banditCamp();
         frame(Region.JUKRIM); jukrim(); frame(Region.HONGYEOP); hongyeop(); frame(Region.MUYEONG); muyeong(); frame(Region.UNMONG); unmong(); frame(Region.BUKSEOL); bukseol(); frame(Region.HEUKRYONG); heukryong(); frame(Region.GWIMUN); gwimun(); frame(Region.TAPGOL); tapgol(); frame(null);
-        new City(this).build(); new Sects(this).build(); lampsAlong(); new Wayside(this).build();
+        new City(this).build(); new Sects(this).build(); maw(); lampsAlong(); new Wayside(this).build();
         for (Region g : Region.V) if (g.r > 0) bp.marks.putIfAbsent("yong." + g.name().toLowerCase(), new BlockPos(g.x, top(g.x, g.z), g.z));
-        Arch.joinColumns(bp);
+        tidy(); Arch.joinColumns(bp);
         return bp;
     }
 
@@ -174,11 +177,19 @@ public final class Architect {
         for (int i = -17; i <= 17; i++) for (int j = -14; j <= 42; j++) { int x = cx + i, z = cz + j; if (isReserved(x, z) || Noise.patch(x, z, 80) > .78 - Math.abs(i) / 60.0) continue; int t = top(x, z); set(x, t - 1, z, b(Noise.patch(x, z, 81) < .5 ? "bakseok_moss" : "panseok_moss")); }
         at(cx, top(cx, cz), cz, 0); for (int k = 0; k < 4; k++) { a.onGround(-7, -8 + k * 9, "seokdeung", 0); a.onGround(7, -8 + k * 9, "seokdeung", 0); } a.onGround(0, -9, "hyangro", 0); reserve(cx - 19, cz - 16, cx + 19, cz + 40); yongseok("muyeong", cx + 13, cz + 36, 1); at(cx, top(cx, cz), cz, 0); a.mark("boss.muyeong", 0, 0, 6); pavilion("와운정", -330, -112, 2, 2, "giwa_moss", true);
     }
+    /** 돌탑. 층마다 폭과 떨어져 나간 모서리가 다르다. */
     void pagoda(int x, int z, int n) {
-        at(x, top(x, z) + 1, z, 0); long h0 = bp.hash; bp.hash = 17; a.platform(3, 3, 1, "gidan_moss"); int y = 0;
-        for (int k = 0; k < n; k++) { int w = k == 0 ? 1 : k < n - 1 ? 1 : 0; for (int yy = 0; yy < (k == 0 ? 2 : 1); yy++, y++) for (int u = -w; u <= w; u++) for (int v = -w; v <= w; v++) a.set(u, y, v, "gidan_moss"); int o = w + 1; for (int u = -o; u <= o; u++) for (int v = -o; v <= o; v++) { if (Math.abs(u) == o && Math.abs(v) == o && k % 2 == 1) { a.slab(u, y, v, "panseok_moss_slab", false); continue; } a.slab(u, y, v, "panseok_moss_slab", Math.abs(u) == o || Math.abs(v) == o ? false : false); } y++; }
-        a.set(0, y - 1, 0, "panseok_moss"); a.prop(0, y, 0, "jeolbyeong", 0); bp.built.add(new Blueprint.Built("석탑" + n, x + sx, a.oy, z + sz, 3, 3, bp.hash)); bp.hash = h0; reserve(x - 4, z - 4, x + 4, z + 4);
+        int q = pg++, base = 2 + q % 2 + (n > 4 ? 1 : 0); boolean moss = q % 3 != 1; String body = moss ? "gidan_moss" : "gidan", cap = moss ? "panseok_moss_slab" : "panseok_slab"; at(x, top(x, z) + 1, z, 0); long h0 = bp.hash; bp.hash = 17; a.platform(base, base, 1, body); int y = 0;
+        for (int k = 0; k < n; k++) { int w = k < Math.max(1, n - 1 - q / 2 % 2) ? 1 : 0; for (int yy = 0; yy < (k == 0 ? 2 : 1); yy++, y++) for (int u = -w; u <= w; u++) for (int v = -w; v <= w; v++) a.set(u, y, v, body); int o = w + 1; for (int u = -o; u <= o; u++) for (int v = -o; v <= o; v++) { boolean c = Math.abs(u) == o && Math.abs(v) == o; if (c && Noise.rnd(x * 5 + (u > 0 ? 1 : 0), z * 5 + (v > 0 ? 1 : 0), 60 + k) < .3) continue; a.slab(u, y, v, cap, false); } y++; }
+        a.set(0, y - 1, 0, moss ? "panseok_moss" : "panseok"); a.prop(0, y, 0, "jeolbyeong", 0); String[] by = {"hyangro", "doltap", "seokdeung", "jeolbyeong"}; int side = q / 4 % 2 == 0 ? 1 : -1; a.onGround(side * (base + 1), base + 1, by[q % 4], 0); if (q % 5 < 2) a.onGround(-side * (base + 1), base + 2, by[(q + 1) % 4], 0);
+        bp.built.add(new Blueprint.Built("석탑" + n, x + sx, a.oy, z + sz, 3, 3, bp.hash)); bp.hash = h0; reserve(x - 4, z - 4, x + 4, z + 4);
     }
+    /** 무너진 처마 밑에 남은 등이나 조각은 위 들보에 다시 걸거나 치운다. */
+    void tidy() {
+        List<BlockPos> l = new ArrayList<>(); for (var c : bp.chunks.values()) for (var e : c.long2ObjectEntrySet()) { BlockState s = e.getValue(); if (s.isAir() || !s.getFluidState().isEmpty() || s.is(GBlocks.get("bae"))) continue; BlockPos p = BlockPos.of(e.getLongKey()); if (p.getY() <= Terrain.top(p.getX(), p.getZ()) + 1) continue; boolean lamp = name(s).startsWith("deungrong"), h = false; for (int dx = -1; dx < 2 && !h; dx++) for (int dy = -1; dy < 2 && !h; dy++) for (int dz = -1; dz < 2 && !h; dz++) if ((dx | dy | dz) != 0 && (!lamp || Math.abs(dx) + Math.abs(dy) + Math.abs(dz) == 1)) h = solid(p.offset(dx, dy, dz)); if (!h) l.add(p); }
+        for (BlockPos p : l) { BlockState s = bp.get(p.getX(), p.getY(), p.getZ()); bp.set(p.getX(), p.getY(), p.getZ(), AIR); if (name(s).startsWith("deungrong")) for (int k = 1; k < 6; k++) if (solid(p.above(k))) { if (k > 1) bp.set(p.getX(), p.getY() + k - 1, p.getZ(), s); break; } }
+    }
+    boolean solid(BlockPos p) { BlockState s = bp.get(p.getX(), p.getY(), p.getZ()); return s != null && !s.isAir() && s.getFluidState().isEmpty(); } static String name(BlockState s) { return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath(); }
     void unmong() {
         int cx = -20, cz = 452; int[][] huts = {{-14, -8, 3, 0}, {12, -12, 0, 1}, {14, 10, 1, 3}, {-12, 14, 2, 2}};
         for (int[] h : huts) { int x = cx + h[0], z = cz + h[1]; at(x, 67, z, h[2]); Spec s = spec("수상가옥" + h[3]).hut().size(2 + (h[3] & 1), 2, 3, 3).ov(2).porch(false).plat(0).floor("maru_old"); s.roof = h[3] == 1 ? "giwa_moss" : "choga"; s.wall = "byeok_panja"; int hu = s.bu * 3 / 2 + 2, hv = 5;
@@ -203,8 +214,14 @@ public final class Architect {
         pavilion("용왕각", -470, -486, 0, 3, "giwa_moss", true); a.mark("npc.yongwang", 0, 0, -2); stoneWalk(-471, -472, -471, -440); yongseok("heukryong", -434, -434, 1); npcAt("dohyang", -440, -440); gate(-414, -416, 3, 5, null, true);
         int bx = -492, bz = -455; for (int i = -17; i <= 17; i++) for (int j = -17; j <= 17; j++) if (Math.hypot(i, j) + 2 * Noise.val(i / 5.0, j / 5.0, 74) < 16.5) { int g = top(bx + i, bz + j); for (int y = g - 1; y < 63; y++) set(bx + i, y, bz + j, y == 62 ? b("bakseok_moss") : Blocks.BASALT.defaultBlockState()); for (int y = 63; y < g; y++) set(bx + i, y, bz + j, AIR); } reserve(bx - 18, bz - 18, bx + 18, bz + 18); stoneWalk(-477, -455, -472, -455); mark("boss.imugi", bx, 63, bz);
     }
+    /** 귀문혈: 구덩이로 드는 문과 노인이 앉은 자리. 안쪽은 다른 차원이다. */
+    void maw() {
+        frame(null); gate(336, 532, 1, 5, "gwimun", true); ring(330, 548, 5, "bakseok_moss"); npcAt("noin", 330, 548); yongseok("gwihyeol", 324, 524, 1); at(330, top(330, 548), 548, 0);
+        a.onGround(2, -1, "hwaro", 0); a.onGround(-2, 2, "jimjak", 0); a.onGround(-3, -2, "gwejjak", 1); a.onGround(0, -4, "hyangro", 0); a.onGround(5, 4, "jangseung", 1); a.onGround(5, -4, "jangseung", 1);
+        for (int k = 0; k < 9; k++) { double t = 2.2 + k * .22; int x = (int) (425 + 72 * Math.cos(t)), z = (int) (530 + 72 * Math.sin(t)); if (Math.abs(z - 532) < 9) continue; at(x, top(x, z), z, 0); a.onGround(0, 0, k % 3 == 0 ? "hyangro" : k % 3 == 1 ? "seokdeung" : "doltap", k & 3); }
+    }
     void gwimun() {
-        gate(388, 388, 1, 5, "gwimun", true); npcAt("noin", 380, 392); yongseok("gwimun", 376, 384, 0); ring(470, 470, 23, "bakseok_moss"); mark("boss.munjigi", 470, top(470, 470), 470);
+        gate(388, 388, 1, 5, "gwimun", true); ring(470, 470, 23, "bakseok_moss"); mark("boss.munjigi", 470, top(470, 470), 470);
         int n = 0; for (int[] p : new int[][]{{430, 560}, {580, 440}, {500, 610}, {610, 560}, {420, 330}, {330, 520}}) { int[] q = low(p[0], p[1]); at(q[0], top(q[0], q[1]) + 1, q[1], n); a.clear(4, 4, 6); a.platform(3, 3, 1, "gidan_moss"); a.steps(0, 3, 1, 0, "gidan_moss"); a.prop(0, 0, 0, "gwihwan", 0); a.prop(-3, 0, -3, "seokdeung", 0); a.prop(3, 0, -3, "seokdeung", 0); a.mark("exit." + n++, 0, 0, 2); }
         for (int k = 0; k < 18; k++) { double t = k * 2.399; int[] q = low((int) (470 + (44 + k * 8.4) * Math.cos(t)), (int) (470 + (44 + k * 8.4) * Math.sin(t))); if (isReserved(q[0], q[1])) continue; int kind = k % 3; if (kind == 0) hall(q[0], q[1], k, spec("귀문 폐가" + k).size(2 + k % 2, 2, 3 + k % 2, 3 + k / 9).ruin(.34 + .015 * k).ov(2)); else if (kind == 1) pavilion("귀문 정자" + k, q[0], q[1], k, 2 + k / 9, "giwa_moss", true); else pagoda(q[0], q[1], 2 + k / 4); mark("cache." + k, q[0], top(q[0], q[1]) + 1, q[1]); }
     }

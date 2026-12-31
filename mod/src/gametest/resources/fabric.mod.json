@@ -10,7 +10,8 @@
       "kr.guryong.test.Shots"
     ],
     "main": [
-      "kr.guryong.test.Bird"
+      "kr.guryong.test.Bird",
+      "kr.guryong.game.Audit"
     ]
   },
   "depends": {

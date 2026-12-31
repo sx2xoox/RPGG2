@@ -71,7 +71,7 @@ public class GMob extends PathfinderMob {
         for (Atk a : def.atks) if (a.phase <= phase && d >= a.min && d <= a.max && cds.getOrDefault(a.id, 0) <= 0) { can.add(a); sum += a.weight; }
         if (can.isEmpty()) return false; int q = random.nextInt(sum); for (Atk a : can) if ((q -= a.weight) < 0) { begin(a); return true; } return false;
     }
-    public Atk current() { return atk; }
+    public Atk current() { return atk; } public int windLeft() { return atk == null ? -1 : wind() - atkT; }
     /** 공격 시작: 방향을 정하고 바닥에 예고를 그린다. */
     void begin(Atk a) {
         atk = a; atkT = 0; chargeHit.clear(); cds.put(a.id, (int) (a.cd * (phase == 3 ? .8 : 1))); getNavigation().stop(); Vec3 tp = target.position(); lockPos = position(); lockYaw = Combat.yawTo(position(), tp); setYRot(lockYaw); yBodyRot = yHeadRot = lockYaw; int wind = wind();

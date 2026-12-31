@@ -28,8 +28,11 @@ public final class Net {
         PayloadTypeRegistry.serverboundPlay().register(Act.T, Act.C); PayloadTypeRegistry.serverboundPlay().register(Msg.T, Msg.C);
         PayloadTypeRegistry.clientboundPlay().register(Msg.T, Msg.C); PayloadTypeRegistry.clientboundPlay().register(Fx.T, Fx.C);
     }
+    static final java.util.regex.Pattern JOSA = java.util.regex.Pattern.compile("(.)(을\\(를\\)|이\\(가\\)|은\\(는\\)|과\\(와\\)|으로\\(로\\))");
+    /** "산적을(를)"처럼 적힌 토씨를 앞말 받침에 맞춰 하나로 고른다. */
+    public static String josa(String s) { return s.indexOf('(') < 0 ? s : JOSA.matcher(s).replaceAll(m -> { char c = m.group(1).charAt(0); int j = c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 : "013678LMNRlmnr".indexOf(c) >= 0 ? 1 : 0; String t = m.group(2); int i = t.indexOf('('); return java.util.regex.Matcher.quoteReplacement(m.group(1) + (j != 0 && !(t.startsWith("으로") && j == 8) ? t.substring(0, i) : t.substring(i + 1, t.length() - 1))); }); }
     public static boolean can(ServerPlayer p) { return p.connection != null && ServerPlayNetworking.canSend(p, Msg.T); }
-    public static void msg(ServerPlayer p, String op, Object body) { if (can(p)) ServerPlayNetworking.send(p, new Msg(op, body instanceof String s ? s : G.toJson(body))); }
+    public static void msg(ServerPlayer p, String op, Object body) { if (can(p)) ServerPlayNetworking.send(p, new Msg(op, josa(body instanceof String s ? s : G.toJson(body)))); }
     public static void fx(ServerPlayer p, Fx f) { if (can(p)) ServerPlayNetworking.send(p, f); }
     /** 근처 모두에게. */
     public static void near(ServerLevel l, double x, double y, double z, double r, Fx f) { for (ServerPlayer p : l.players()) if (p.distanceToSqr(x, y, z) < r * r) fx(p, f); }

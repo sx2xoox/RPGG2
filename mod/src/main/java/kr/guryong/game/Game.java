@@ -58,7 +58,7 @@ public final class Game {
     static void act(ServerPlayer p, Net.Act a) { Fighter f = f(p); if (f == null || p.isSpectator()) return; switch (a.op()) { case Net.BASIC -> f.use(0, a.yaw(), a.pitch()); case Net.SKILL -> f.use(a.a(), a.yaw(), a.pitch()); case Net.DASH -> f.dash(a.yaw()); case Net.JUMP -> f.airJump(); case Net.USE -> { if (System.currentTimeMillis() - f.lastUse < 180) return; f.lastUse = System.currentTimeMillis(); Desk.use(f); } case Net.EAT -> { if (a.a() >= 0 && a.a() < 3) Desk.eat(f, f.d.quick[a.a()]); } default -> {} } }
     static void tick() {
         if (server == null) return; tick++; Combat.tick(); Tower.tickAll(); for (ServerLevel l : server.getAllLevels()) if (l == server.overworld() ? l.getChunkSource().getGenerator() instanceof GanghoGenerator : isRift(l)) Spawner.tick(l);
-        for (Fighter f : new ArrayList<>(all())) { ServerPlayer p = f.p; if (p.isRemoved() && !p.hasDisconnected()) { ServerPlayer n = server.getPlayerList().getPlayer(p.getUUID()); if (n != null && n != p) { Fighter g = new Fighter(n, f.d); g.hp = g.st.hp; F.put(n.getUUID(), g); continue; } } f.tick(); Rift.tick(f); f.d.played++; if (tick % 20 == 0) { p.getFoodData().setFoodLevel(20); p.setHealth(p.getMaxHealth()); region(f); Quests.check(f); if (world.stage >= 2 && f.combat == 0 && !f.down()) f.hp = Math.min(f.st.hp, f.hp + f.st.hp * .012); } if (tick % 4 == 0) state(f); if (tick % 6 == 0) hint(f); if (f.dirty && tick % 5 == 0) { f.dirty = false; sync(f); } }
+        for (Fighter f : new ArrayList<>(all())) { ServerPlayer p = f.p; if (p.isRemoved() && !p.hasDisconnected()) { ServerPlayer n = server.getPlayerList().getPlayer(p.getUUID()); if (n != null && n != p) { Fighter g = new Fighter(n, f.d); g.hp = g.st.hp; F.put(n.getUUID(), g); continue; } } if (f.dead) fallen(f); f.tick(); Rift.tick(f); f.d.played++; if (tick % 20 == 0) { p.getFoodData().setFoodLevel(20); p.setHealth(p.getMaxHealth()); region(f); Quests.check(f); if (world.stage >= 2 && f.combat == 0 && !f.down()) f.hp = Math.min(f.st.hp, f.hp + f.st.hp * .012); } if (tick % 4 == 0) state(f); if (tick % 6 == 0) hint(f); if (f.dirty && tick % 5 == 0) { f.dirty = false; sync(f); } }
         if (tick % 1200 == 0) saveAll();
     }
     static void region(Fighter f) {
@@ -88,7 +88,10 @@ public final class Game {
     }
     public static void bossStart(GMob m) { ServerLevel l = (ServerLevel) m.level(); int n = 0; for (ServerPlayer p : l.players()) if (p.distanceTo(m) < 48 && f(p) != null) n++; if (!m.tag.equals("tower")) m.crowd(n); bossMsg(m, true); if (!m.def.intro.isEmpty()) Net.near(l, m.getX(), m.getY(), m.getZ(), 48, new Net.Fx("say", m.getId(), 0, 0, 0, 0, 0, 0, 0, 80, 0, m.def.intro)); }
     public static void bossReset(GMob m) { bossMsg(m, false); } static void bossMsg(GMob m, boolean on) { for (ServerPlayer p : ((ServerLevel) m.level()).players()) if (p.distanceTo(m) < 80) Net.msg(p, "boss", Net.o("id", on ? m.getId() : 0, "n", m.def.ko, "t", m.def.title)); }
-    public static void die(Fighter f) {
+    /** 맞는 계산이 도는 중에 사람을 옮기면 목록이 꼬인다. 표시만 해 두고 다음 차례에 옮긴다. */
+    public static void die(Fighter f) { f.dead = true; f.hp = Math.min(f.hp, 0); f.cast = null; }
+    static void fallen(Fighter f) {
+        f.dead = false;
         f.d.deaths++; f.downT = -1; f.cast = null; f.burnT = 0; f.p.removeAllEffects(); f.p.setDeltaMovement(Vec3.ZERO); Net.msg(f.p, "down", Net.o("t", 0)); Net.at(f.p, "pose", 0, 0, 0, 0, 0, ""); f.hp = f.st.hp;
         if (Tower.of(f) != null) { Tower.leave(f, "탑에서 밀려났다"); f.hp = f.st.hp; return; } if (f.d.inRift) { Rift.fail(f); return; } long lose = Math.min(200, f.d.won / 20); f.d.won -= lose; BlockPos b = marks().get("yong." + f.d.lastYong); warp(f, server.overworld(), b == null ? marks().get("spawn") : b.offset(2, 0, 2)); if (!f.d.pyoTo.isEmpty()) { f.d.pyoTo = ""; f.d.add("jjim", -f.d.count("jjim")); toast(f.p, "들고 있던 짐을 잃어버렸다"); } Net.msg(f.p, "title", Net.o("a", "정신을 잃었다", "b", lose > 0 ? "주머니에서 " + lose + "냥이 비었다" : "용맥 비석 앞에서 눈을 떴다")); f.dirty = true;
     }

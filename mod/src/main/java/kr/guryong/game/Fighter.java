@@ -15,7 +15,7 @@ public final class Fighter {
     /** 자리에 서서 하는 일: 채집, 향로 피우기, 상자 열기, 일으키기, 낚시. */
     public static final class Channel { public final String kind, label; public int t, total; public final Vec3 at; public final Runnable done; public int bite = -1; public Channel(String k, String l, int total, Vec3 at, Runnable d) { kind = k; label = l; this.total = total; this.at = at; done = d; } }
     public Fighter(ServerPlayer p, PlayerData d) { this.p = p; this.d = d; recalc(); hp = d.hp > 0 ? Math.min(d.hp, st.hp) : st.hp; qi = d.qi; }
-    public int lv() { return effLv; } public boolean down() { return downT >= 0; } public boolean on(String b) { Long t = d.buffs.get(b); return t != null && t > System.currentTimeMillis(); }
+    public int lv() { return effLv; } boolean dead; public boolean down() { return downT >= 0 || dead; } public boolean on(String b) { Long t = d.buffs.get(b); return t != null && t > System.currentTimeMillis(); }
     /** 낮은 지역에서는 힘이 눌리고, 일행 중 높은 사람이 있으면 따라 올라간다. */
     public void recalc() {
         int e = d.lv; if (party != null) for (Fighter f : party.near(this, 96)) e = Math.max(e, f.d.lv - 4); if (!d.inRift && !Game.isTower(p.level())) { int r = Spawner.levelAt(p.level(), p.getX(), p.getZ()); e = Math.min(e, r + 7); } else if (d.inRift) e = Math.max(e, Math.min(d.lv + 6, Rift.level(d.riftTier) - 2));
@@ -75,6 +75,6 @@ public final class Fighter {
         cast = null; stopChan(""); hp = 0; if (hideT > 0) { hideT = 0; p.setInvisible(false); } boolean help = false; for (Fighter f : Game.all()) if (f != this && !f.down() && f.p.level() == p.level() && f.p.distanceTo(p) < 64) help = true;
         if (!help) { Game.die(this); return; } downT = 500; Net.at(p, "pose", 500, 0, 0, 0, 0, "down"); Net.msg(p, "down", Net.o("t", 500)); for (Fighter f : Game.all()) if (f != this && f.p.level() == p.level()) Game.toast(f.p, d.name + " 쓰러짐. 곁에서 일으켜 세울 수 있다."); p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 520, 6, true, false, false));
     }
-    void downTick() { if (--downT <= 0) { downT = -1; p.removeEffect(MobEffects.SLOWNESS); Game.die(this); } }
-    public void revive() { if (!down()) return; downT = -1; hp = st.hp * .4; evade = 40; p.removeEffect(MobEffects.SLOWNESS); Net.at(p, "pose", 0, 0, 0, 0, 0, ""); Net.msg(p, "down", Net.o("t", 0)); }
+    void downTick() { if (dead) return; if (--downT <= 0) { downT = -1; p.removeEffect(MobEffects.SLOWNESS); Game.die(this); } }
+    public void revive() { if (!down() || dead) return; downT = -1; hp = st.hp * .4; evade = 40; p.removeEffect(MobEffects.SLOWNESS); Net.at(p, "pose", 0, 0, 0, 0, 0, ""); Net.msg(p, "down", Net.o("t", 0)); }
 }
