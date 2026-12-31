@@ -2251,6 +2251,66 @@
 "type": "prop",
 "light": 0,
 "shape": [
+2,
+2,
+0,
+14,
+14,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "mulle_0",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+0,
+2,
+16,
+16,
+14
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "mulle_1",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+0,
+2,
+16,
+16,
+14
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "mulle_2",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+0,
+2,
+16,
+16,
+14
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "mulle_3",
+"type": "prop",
+"light": 0,
+"shape": [
 0,
 0,
 2,

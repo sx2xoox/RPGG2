@@ -2,7 +2,8 @@
  "ambient_light": 0.35,
  "attributes": {
   "minecraft:visual/fog_color": "#1c1712",
-  "minecraft:visual/sky_color": "#1c1712"
+  "minecraft:visual/sky_color": "#1c1712",
+  "minecraft:visual/ambient_light_color": "#8a7a66"
  },
  "coordinate_scale": 1.0,
  "has_ceiling": false,

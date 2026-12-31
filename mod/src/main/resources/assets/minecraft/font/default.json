@@ -1,0 +1,6 @@
+{"providers": [
+  {"type": "space", "advances": {" ": 3.2, "\u200c": 0}},
+  {"type": "ttf", "file": "guryong:medium.ttf", "size": 10, "oversample": 4, "shift": [0, 1.0]},
+  {"type": "reference", "id": "minecraft:include/default", "filter": {"uniform": false}},
+  {"type": "reference", "id": "minecraft:include/unifont"}
+]}

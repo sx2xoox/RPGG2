@@ -466,10 +466,20 @@ def lily(id,ko,flower):
     prop(id,ko,e,{'a':'yeonip','f':'yeonkkot','c':'cheon_jade'},shape=[1,0,1,15,1,15],solid=False,collide=False,sound='grass')
 lily('yeonip_pad','연잎',False); lily('yeonkkot_pad','연꽃',True)
 ember('yongam','#2a2426',5,5.4,('#ffb04a','#f0702e','#c8411c')); cube('yongam','불 도는 바위',light=11)
-wheel=[box((-1,6.4,2),(17,9.6,5.4),'#b',rot=(0,0,a)) for a in ()]
-for k in range(8):
-    a=k*45; wheel+=[box((7,8,3),(9,30,4.4),'#b',rot=(0,0,a)),box((7,8,11.6),(9,30,13),'#b',rot=(0,0,a)),box((-.6,26.6,3),(16.6,28.8,4.4),'#a',rot=(0,0,a)),box((-.6,26.6,11.6),(16.6,28.8,13),'#a',rot=(0,0,a)),box((7,22,3.6),(8.4,31.6,12.4),'#a',rot=(0,0,a+22.5))]
-prop('mulle','물레방아',wheel+[box((6,6,-4),(10,10,20),'#m')],{'a':'maru_old','b':'bo','m':'mussoe'},shape=[0,0,2,16,16,14],sound='wood')
+# 물레방아: 굴대 하나와 네 조각. 조각마다 굴대 중심에서 다섯 칸짜리 바퀴의 4분의 1을 그린다.
+prop('mulle','물레방아 굴대',[box((4,4,1.5),(12,12,14.5),'#b'),box((4.1,4.1,1.6),(11.9,11.9,14.4),'#b',rot=(0,0,45)),box((6,6,-5),(10,10,21),'#m')],{'b':'bo','m':'mussoe'},shape=[2,2,0,14,14,16],sound='wood')
+def quarter(qx,qy):
+    els=[]
+    def seg(a,rad,hw,hr,z0,z1,t):
+        x,y=math.sin(math.radians(a))*qx,math.cos(math.radians(a))*qy; cx,cy=8-16*qx+rad*x,8-16*qy+rad*y; flat=a>45; r=(90-a if flat else -a)*qx*qy   # 가로·세로 가운데 덜 도는 쪽으로 놓는다
+        hx,hy=(hr,hw) if flat else (hw,hr); els.append(box((cx-hx,cy-hy,z0),(cx+hx,cy+hy,z1),t,rot=(0,0,r),org=(cx,cy,8)))
+    for z in (2.4,12):
+        for a in (22.5,67.5): seg(a,19.5,1.1,17.5,z,z+1.6,'#b')
+        for k in range(4): seg(11.25+22.5*k,36.4,7.5,1.3,z-.1,z+1.7,'#a')
+        for k in range(4): seg(11.25+22.5*k,20,4.1,.8,z+.2,z+1.4,'#a')
+    for a in (0,22.5,45,67.5) if qx*qy>0 else (22.5,45,67.5,90): seg(a,35.2,.7,4.4,3.2,12.8,'#a')
+    return els
+for n,(qx,qy) in enumerate(((1,1),(1,-1),(-1,-1),(-1,1))): prop(f'mulle_{n}','물레방아 바퀴',quarter(qx,qy),{'a':'maru_old','b':'bo'},shape=[0,0,2,16,16,14],sound='wood')
 axisblk('julnangan','밧줄 난간',[box((7,0,0),(9,15,1.6),'#a'),box((7,0,14.4),(9,15,16),'#a'),box((7.3,12,1),(8.7,13.4,8),'#r',rot=(9,0,0),org=(8,13,1)),box((7.3,12,8),(8.7,13.4,15),'#r',rot=(-9,0,0),org=(8,13,15)),box((7.4,6,1),(8.6,7,15),'#r')],{'a':'bo','r':'cheon_hemp'},[6,0,0,10,16,16])
 os.makedirs(os.path.join(ROOT,'mod/src/main/resources/guryong'),exist_ok=True)
 json.dump(MAN,open(os.path.join(ROOT,'mod/src/main/resources/guryong/blocks.json'),'w'),ensure_ascii=False,indent=0)
