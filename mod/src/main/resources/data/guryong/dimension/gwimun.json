@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:overworld",
+ "generator": {
+  "type": "guryong:gangho",
+  "tower": false,
+  "biome_source": {
+   "type": "guryong:regions",
+   "biomes": [
+    "guryong:gwimun"
+   ]
+  }
+ }
+}

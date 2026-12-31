@@ -16,16 +16,16 @@ final class Flora {
     static void trees(Blueprint bp, int x0, int z0, Out o) {
         for (int cx = Math.floorDiv(x0 - 12, CELL); cx <= Math.floorDiv(x0 + 27, CELL); cx++) for (int cz = Math.floorDiv(z0 - 12, CELL); cz <= Math.floorDiv(z0 + 27, CELL); cz++) {
             int x = cx * CELL + (int) (rnd(cx, cz, 101) * CELL), z = cz * CELL + (int) (rnd(cx, cz, 102) * CELL); double k = rnd(cx, cz, 103), den = fbm(x / 48.0, z / 48.0, 2, 104) * .5 + .5; Region g = Region.at(x + 14 * val(x / 20.0, z / 20.0, 105), z + 14 * val(x / 20.0, z / 20.0, 106));
-            if (bp.isReserved(x, z) || Terrain.road(x, z)[0] < 5) continue; int y = Terrain.top(x, z); if (y < 63) continue; double slope = Math.abs(Terrain.cell(x + 2, z) - Terrain.cell(x - 2, z)) + Math.abs(Terrain.cell(x, z + 2) - Terrain.cell(x, z - 2)); int s = hash(cx, cz, 107) & 0xffff;
+            if (bp.isReserved(x, z) || Terrain.road(x, z)[0] < 5) continue; int y = Terrain.top(x, z); if (y < 63 || Terrain.shore(x, z) < 7 || Terrain.paddy(x, z) > .02 || Math.hypot(x - 425, z - 530) < 70) continue; double slope = Math.abs(Terrain.cell(x + 2, z) - Terrain.cell(x - 2, z)) + Math.abs(Terrain.cell(x, z + 2) - Terrain.cell(x, z - 2)); int s = hash(cx, cz, 107) & 0xffff;
             switch (g) {
                 case JUKRIM -> { if (k < .32 + .66 * den && slope < 9) { grove(x, y, z, s, o); } }
                 case HONGYEOP -> { if (k < .18 + .6 * den && slope < 7) maple(x, y, z, s, o); else if (k > .94 && slope < 11) pine(x, y, z, s, o); }
                 case UNMONG -> { if (y > 74 ? k < .55 : k < .12 * den + .03 && slope < 4) { if (y > 74) pine(x, y, z, s, o); else willow(x, y, z, s, o); } }
                 case MUYEONG -> { if (k < .1 + .36 * den && slope < 8) { if ((s & 3) == 0) dead(x, y, z, s, o); else pine(x, y, z, s, o); } }
-                case BUKSEOL -> { if (k < .5 * den && slope < 9 && y < 142) pine(x, y, z, s, o); else if (k > .985 && slope < 5) plum(x, y, z, s, o); }
-                case HEUKRYONG, GWIMUN -> { if (k < .16 * den + .03 && slope < 7) dead(x, y, z, s, o); }
-                case CHEONGHA -> { if (k < .07 && slope < 4) { if ((s & 3) == 0) plum(x, y, z, s, o); else if (Terrain.riverDist(x, z) < 26) willow(x, y, z, s, o); else if ((s & 3) == 1) maple(x, y, z, s, o); else pine(x, y, z, s, o); } }
-                default -> { if (y > 128) { if (k < .1) pine(x, y, z, s, o); } else if (k < .04 + .4 * smooth(.45, .75, den) && slope < 8) { int m = s & 7; if (m < 4) pine(x, y, z, s, o); else if (m < 7) maple(x, y, z, s, o); else willow(x, y, z, s, o); } }
+                case BUKSEOL -> { if (k < .62 * den && slope < 9 && y < 150) fir(x, y, z, s, o); else if (k > .985 && slope < 5) plum(x, y, z, s, o); }
+                case HEUKRYONG, GWIMUN, GWIHYEOL -> { if (k < (g == Region.HEUKRYONG ? .02 + .05 * den : .16 * den + .03) && slope < 7) dead(x, y, z, s, o); }
+                case CHEONGHA, NAKAN -> { if (k < (Math.abs(x) < 148 && Math.abs(z + 130) < 138 ? .035 : .07) && slope < 4) { if ((s & 3) == 0) plum(x, y, z, s, o); else if (Terrain.riverDist(x, z) < 26) willow(x, y, z, s, o); else if ((s & 3) == 1) zelkova(x, y, z, s, o); else pine(x, y, z, s, o); } }
+                default -> { if (y > 128) { if (k < .1) pine(x, y, z, s, o); } else if (k < .04 + .4 * smooth(.45, .75, den) && slope < 8) { int m = s & 7; if (m < 4) pine(x, y, z, s, o); else if (m < 7) zelkova(x, y, z, s, o); else if ((s & 24) == 0) maple(x, y, z, s, o); else plum(x, y, z, s, o); } }
             }
         }
     }
@@ -38,8 +38,10 @@ final class Flora {
     static void blob(int x, int y, int z, double rx, double ry, int s, BlockState leaf, BlockState alt, Out o) {
         int r = (int) Math.ceil(rx), v = (int) Math.ceil(ry); for (int i = -r; i <= r; i++) for (int k = -v; k <= v; k++) for (int j = -r; j <= r; j++) { double d = (i * i + j * j) / (rx * rx) + (k * k) / (ry * ry); if (d < .82 + .4 * rnd(x + i + s, z + j + k * 31, 8)) o.put(x + i, y + k, z + j, rnd(x + i, z + j + k * 7, 9) < .16 ? alt : leaf, true); }
     }
-    static void maple(int x, int y, int z, int s, Out o) {
-        String[] c = {"danpung_red", "danpung_red", "danpung_orange", "danpung_yellow"}; BlockState l = b(c[s & 3]), a = b(c[(s >> 2 & 1) + (s & 2)]); int h = 5 + (s >> 4 & 3); double px = x, pz = z, dx = (rnd(s, 1, 1) - .5) * .7, dz = (rnd(s, 2, 1) - .5) * .7;
+    static void zelkova(int x, int y, int z, int s, Out o) { broad(x, y, z, s, b("neutip"), b("neutip"), o); }
+    static void maple(int x, int y, int z, int s, Out o) { String[] c = {"danpung_red", "danpung_red", "danpung_orange", "danpung_yellow"}; broad(x, y, z, s, b(c[s & 3]), b(c[(s >> 2 & 1) + (s & 2)]), o); }
+    static void broad(int x, int y, int z, int s, BlockState l, BlockState a, Out o) {
+        int h = 5 + (s >> 4 & 3); double px = x, pz = z, dx = (rnd(s, 1, 1) - .5) * .7, dz = (rnd(s, 2, 1) - .5) * .7;
         for (int k = -2; k < h; k++) { o.put((int) Math.round(px), y + k, (int) Math.round(pz), log(Blocks.DARK_OAK_LOG, Direction.Axis.Y), false); if (k > 0) { px += dx; pz += dz; dx *= .8; dz *= .8; } } int tx = (int) Math.round(px), tz = (int) Math.round(pz);
         for (int i = 0; i < 4; i++) { double t = i * 1.57 + rnd(s, i, 3) * 1.2; int len = 2 + (hash(s, i, 4) & 1), by = y + h - 2 + (i & 1); for (int k = 1; k <= len; k++) o.put(tx + (int) Math.round(Math.cos(t) * k), by + k / 2, tz + (int) Math.round(Math.sin(t) * k), log(Blocks.DARK_OAK_LOG, Math.abs(Math.cos(t)) > .7 ? Direction.Axis.X : Direction.Axis.Z), false); blob(tx + (int) Math.round(Math.cos(t) * (len + 1)), by + 1 + len / 2, tz + (int) Math.round(Math.sin(t) * (len + 1)), 2.5 + rnd(s, i, 5) * .8, 1.9, s + i, l, a, o); }
         blob(tx, y + h + 1, tz, 3, 2.3, s + 9, l, a, o);
@@ -49,6 +51,11 @@ final class Flora {
         for (int k = -2; k < h; k++) { int ix = (int) Math.round(px), iz = (int) Math.round(pz); o.put(ix, y + k, iz, log(lg, Direction.Axis.Y), false); if (k > 0) { double f = Math.sin(k * .9 + t); px += dx * f; pz += dz * f; int nx = (int) Math.round(px), nz = (int) Math.round(pz); if (nx != ix && nz != iz) o.put(nx, y + k, iz, log(lg, Direction.Axis.X), false); }
             if (k >= h * .45 && (k - (int) (h * .45)) % 2 == 0 && k < h - 1) { double q = t + k * 2.1; int len = 2 + (hash(s, k, 12) & 1); int ex = 0, ez = 0; for (int m = 1; m <= len; m++) { ex = (int) Math.round(px + Math.cos(q) * m); ez = (int) Math.round(pz + Math.sin(q) * m); o.put(ex, y + k, ez, log(lg, Math.abs(Math.cos(q)) > .7 ? Direction.Axis.X : Direction.Axis.Z), false); } blob(ex, y + k + 1, ez, 2.5, .8, s + k, leaf, leaf, o); } }
         blob((int) Math.round(px), y + h, (int) Math.round(pz), 2.7, 1.1, s, leaf, leaf, o);
+    }
+    /** 눈 얹은 전나무. */
+    static void fir(int x, int y, int z, int s, Out o) {
+        int h = 9 + (s >> 3 & 5); BlockState leaf = b("solip"), snow = Blocks.SNOW.defaultBlockState(); for (int k = -2; k < h; k++) o.put(x, y + k, z, log(Blocks.SPRUCE_LOG, Direction.Axis.Y), false);
+        for (int k = 2; k <= h + 1; k++) { double r = (h + 2 - k) * .34 * ((k & 1) == 0 ? 1 : .62) + .3; int q = (int) Math.ceil(r); for (int i = -q; i <= q; i++) for (int j = -q; j <= q; j++) { double d = Math.hypot(i, j); if (d > r + .3 * rnd(x + i, z + j + k, 18)) continue; o.put(x + i, y + k, z + j, leaf, true); if ((k & 1) == 0 && d > r - 1.3 && rnd(x + i, z + j - k, 19) < .75 || k == h + 1) o.put(x + i, y + k + 1, z + j, snow.setValue(SnowLayerBlock.LAYERS, 1 + (hash(i, j, s) & 1)), true); } }
     }
     static void willow(int x, int y, int z, int s, Out o) {
         int h = 5 + (s >> 3 & 1); for (int k = -2; k < h; k++) o.put(x, y + k, z, log(Blocks.OAK_LOG, Direction.Axis.Y), false); BlockState l = b("beodeul"); blob(x, y + h, z, 3.1, 1.7, s, l, l, o);
@@ -63,13 +70,13 @@ final class Flora {
         BlockState grass = Blocks.SHORT_GRASS.defaultBlockState(), fern = Blocks.FERN.defaultBlockState();
         return switch (g) {
             case HONGYEOP -> k < .3 * p + .06 ? b("nakyeop") : k > .95 ? grass : null; case JUKRIM -> k < .12 ? fern : k < .2 ? grass : k > .985 ? b("nakyeop") : null;
-            case UNMONG -> k < .55 * p * p + .05 ? b("galdae") : k > .93 ? grass : null; case BUKSEOL -> k > .985 && y < 130 ? fern : null; case GWIMUN -> k < .06 ? Blocks.DEAD_BUSH.defaultBlockState() : null; case HEUKRYONG -> k < .05 ? Blocks.PALE_HANGING_MOSS.defaultBlockState().is(Blocks.AIR) ? null : grass : null;
+            case UNMONG -> k < .55 * p * p + .05 ? b("galdae") : k > .93 ? grass : null; case BUKSEOL -> k > .985 && y < 130 ? fern : null; case GWIMUN, GWIHYEOL -> k < .06 ? Blocks.DEAD_BUSH.defaultBlockState() : null; case HEUKRYONG -> k < .05 ? Blocks.PALE_HANGING_MOSS.defaultBlockState().is(Blocks.AIR) ? null : grass : null;
             case MUYEONG -> k < .16 ? grass : k < .19 ? fern : null; default -> k < .5 * smooth(.5, .8, p) ? b("eoksae") : k < .17 + .2 * p ? grass : k > .994 ? Blocks.DANDELION.defaultBlockState() : null; };
     }
     /** 채집물. 지역마다 나는 것이 다르다. */
     static BlockState node(Region g, int x, int z, double slope) {
         double k = rnd(x, z, 130); if (k > .0032) return null; int s = hash(x, z, 131) & 7; boolean rock = slope > 3 || s < 2;
-        String id = switch (g) { case CHEONGHA -> null; case DEULPAN, TAPGOL, NAKAN -> rock ? "gwang_cheol" : "yakcho_dangui"; case JUKRIM -> rock ? "gwang_cheol" : s > 5 ? "yakcho_yeongji" : "yakcho_dangui"; case HONGYEOP -> rock ? "gwang_cheongdong" : s > 5 ? "yakcho_hongsam" : "yakcho_dangui"; case UNMONG -> rock ? "gwang_cheongdong" : "yakcho_yeongji"; case MUYEONG -> rock ? "gwang_cheongdong" : s > 4 ? "yakcho_hongsam" : "yakcho_yeongji"; case BUKSEOL -> rock ? "gwang_hanok" : "yakcho_seolcho"; case HEUKRYONG -> rock ? "gwang_heuk" : "yakcho_seolcho"; case GWIMUN -> rock ? "gwang_heuk" : "yakcho_gwihwa"; };
+        String id = switch (g) { case CHEONGHA -> null; case DEULPAN, TAPGOL, NAKAN -> rock ? "gwang_cheol" : "yakcho_dangui"; case JUKRIM -> rock ? "gwang_cheol" : s > 5 ? "yakcho_yeongji" : "yakcho_dangui"; case HONGYEOP -> rock ? "gwang_cheongdong" : s > 5 ? "yakcho_hongsam" : "yakcho_dangui"; case UNMONG -> rock ? "gwang_cheongdong" : "yakcho_yeongji"; case MUYEONG -> rock ? "gwang_cheongdong" : s > 4 ? "yakcho_hongsam" : "yakcho_yeongji"; case BUKSEOL -> rock ? "gwang_hanok" : "yakcho_seolcho"; case HEUKRYONG -> rock ? "gwang_heuk" : "yakcho_seolcho"; case GWIMUN, GWIHYEOL -> rock ? "gwang_heuk" : "yakcho_gwihwa"; };
         if (id == null) return null; BlockState b = b(id); return b.hasProperty(GBlocks.Prop.FACING) ? b.setValue(GBlocks.Prop.FACING, Direction.from2DDataValue(s & 3)) : b;
     }
 }

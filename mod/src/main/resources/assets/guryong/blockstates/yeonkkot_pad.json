@@ -1,0 +1,1 @@
+{"variants":{"facing=south":{"model":"guryong:block/yeonkkot_pad"},"facing=west":{"model":"guryong:block/yeonkkot_pad","y":90},"facing=north":{"model":"guryong:block/yeonkkot_pad","y":180},"facing=east":{"model":"guryong:block/yeonkkot_pad","y":270}}}

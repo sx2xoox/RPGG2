@@ -1,1 +1,19 @@
-{ "schemaVersion": 1, "id": "guryong-test", "version": "1.0.0", "name": "구룡강호 검증", "environment": "*", "entrypoints": { "fabric-gametest": [], "fabric-client-gametest": ["kr.guryong.test.Shots"] }, "depends": { "guryong": "*" } }
+{
+  "schemaVersion": 1,
+  "id": "guryong-test",
+  "version": "1.0.0",
+  "name": "\uad6c\ub8e1\uac15\ud638 \uac80\uc99d",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [],
+    "fabric-client-gametest": [
+      "kr.guryong.test.Shots"
+    ],
+    "main": [
+      "kr.guryong.test.Bird"
+    ]
+  },
+  "depends": {
+    "guryong": "*"
+  }
+}

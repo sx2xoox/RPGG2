@@ -1,0 +1,1 @@
+{"variants":{"facing=south":{"model":"guryong:block/hyeonpan_baekryeon"},"facing=west":{"model":"guryong:block/hyeonpan_baekryeon","y":90},"facing=north":{"model":"guryong:block/hyeonpan_baekryeon","y":180},"facing=east":{"model":"guryong:block/hyeonpan_baekryeon","y":270}}}

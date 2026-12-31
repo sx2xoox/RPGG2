@@ -166,7 +166,7 @@ def sign(name,txt,bg='#2b2019',fg='#e3c98d',w=96,h=32,frame='#8e2f23',vert=False
         for i,ch in enumerate(txt): t.text(ch,w//2,h/2+(i-(n-1)/2)*s*1.04,int(s*.94),fg)
     else: t.text(txt,w//2,h//2-1,int(min(h*.66,(w-12)/len(txt)*1.05)),fg)
     t.save('block/'+name)
-SIGNS={'gaekjan':('淸河客棧','청하객잔 현판'),'daejang':('鐵匠','대장간 현판'),'yakbang':('藥房','약방 현판'),'geoyeseo':('換市','거래소 현판'),'pyoguk':('鏢局','표국 현판'),'muyeong':('無影寺','무영사 현판'),'guryongtap':('九龍塔','구룡탑 현판'),'gwimun':('鬼門','귀문 현판'),'ilju':('淸河鎭','청하진 현판'),'sanjang':('紅葉山莊','홍엽산장 현판'),'juga':('酒家','주막 현판'),'bukseol':('北雪堂','북설당 현판')}
+SIGNS={'gaekjan':('淸河客棧','청하객잔 현판'),'daejang':('鐵匠','대장간 현판'),'yakbang':('藥房','약방 현판'),'geoyeseo':('換市','거래소 현판'),'pyoguk':('鏢局','표국 현판'),'muyeong':('無影寺','무영사 현판'),'guryongtap':('九龍塔','구룡탑 현판'),'gwimun':('鬼門','귀문 현판'),'ilju':('淸河鎭','청하진 현판'),'sanjang':('紅葉山莊','홍엽산장 현판'),'juga':('酒家','주막 현판'),'bukseol':('北雪堂','북설당 현판'),'nakan':('落雁城','낙안성 현판'),'gwana':('官衙','관아 현판'),'cheongsong':('靑松劍門','청송검문 현판'),'heukcheol':('黑鐵刀幇','흑철도방 현판'),'baekryeon':('白蓮庵','백련암 현판'),'biyeon':('飛燕閣','비연각 현판'),'hyeoneum':('玄音谷','현음곡 현판')}
 for k,(tx,ko) in SIGNS.items():
     sign('hyeonpan_'+k,tx,*(('#3a362f','#d9c79a') if k in('muyeong','gwimun') else ()))
     prop('hyeonpan_'+k,ko,[box((-14,3,13),(30,14,15.5),{'south':'#a','*':'#b'},rot=(8,0,0),org=(8,3,15),uv={'south':[0,0,16,16]})],{'a':'hyeonpan_'+k,'b':'bo'},shape=[0,3,12,16,14,16],solid=False,sound='wood')
@@ -364,7 +364,7 @@ def leaves(id,ko,cols,s,dens=.8,**k):
     t.save('block/'+id); 
     e=[box((0,0,0),(16,16,16),'#a'),box((-3,1,8),(19,15,8.02),{'north':'#a','south':'#a'},rot=(0,45,0),uv={'north':[0,0,16,16],'south':[0,0,16,16]}),box((-3,1,8),(19,15,8.02),{'north':'#a','south':'#a'},rot=(0,-45,0),uv={'north':[0,0,16,16],'south':[0,0,16,16]}),box((1,8,-3),(15,8.02,19),{'up':'#a','down':'#a'},rot=(0,30,0),uv={'up':[0,0,16,16],'down':[0,0,16,16]})]
     model(id,e,{'a':id},ao=True); wj('blockstates/'+id,{'variants':{'':[{'model':f'{NS}:block/{id}'},{'model':f'{NS}:block/{id}','y':90},{'model':f'{NS}:block/{id}','y':180}]}}); item(id); reg(id,'leaves',ko,sound='grass',**k)
-leaves('danpung_red','붉은 단풍잎',('#8f2a1c','#b53d22','#d05a2a'),1,fall='#c04526'); leaves('danpung_orange','주황 단풍잎',('#b5651f','#d08328','#e6a63c'),2,fall='#d8892c'); leaves('danpung_yellow','노란 단풍잎',('#b8932a','#d6b23c','#ead060'),3,fall='#dcb83e'); leaves('solip','솔잎',('#24442f','#33593a','#47704a'),4,.72); leaves('daeip','댓잎',('#4e7a3a','#6b9a48','#8ab85c'),5,.5,fall='#7ba650'); leaves('maehwa','매화',('#d9a6ae','#efd0d2','#fbeeee'),6,.6,fall='#f0d0d4'); leaves('beodeul','버들잎',('#6c8f45','#87a957','#a6c270'),7,.62)
+leaves('danpung_red','붉은 단풍잎',('#8f2a1c','#b53d22','#d05a2a'),1,fall='#c04526'); leaves('danpung_orange','주황 단풍잎',('#b5651f','#d08328','#e6a63c'),2,fall='#d8892c'); leaves('danpung_yellow','노란 단풍잎',('#b8932a','#d6b23c','#ead060'),3,fall='#dcb83e'); leaves('solip','솔잎',('#24442f','#33593a','#47704a'),4,.72); leaves('daeip','댓잎',('#4e7a3a','#6b9a48','#8ab85c'),5,.5,fall='#7ba650'); leaves('maehwa','매화',('#d9a6ae','#efd0d2','#fbeeee'),6,.6,fall='#f0d0d4'); leaves('beodeul','버들잎',('#6c8f45','#87a957','#a6c270'),7,.62); leaves('neutip','느티나무 잎',('#5c7a3a','#6d8b45','#4e6a33','#7c9850'),41,.84)
 t=Tex(16,16,'#6f9a4c',1)
 for x in range(16):
     for y in range(16): t.p[x,y]=mul('#6c9a48',.7+.45*math.sin((x+.5)/16*math.pi))
@@ -404,6 +404,33 @@ for y,(a,b,c) in enumerate(((14,20,'#8d9a94'),(22,16,'#6a7873'),(30,24,'#3f4a47'
 for y in range(36,50): t.put(8,y,'#3a3028'); t.put(9,y,'#4a3c30')
 for _ in range(40): t.put(8+t.r.randint(-5,6),36+t.r.randint(-4,5),t.r.choice(('#2f4a3a','#3d5c46')))
 t.rect(25,46,3,3,'#b8322a'); t.save('block/jokja')
+# 물·논·불
+plant('byeo','벼',stems(('#7f9a3f','#93a94a','#6c8a38'),12,8,13),13)
+def lily(id,ko,flower):
+    t=Tex(16,16,None,9)
+    for x in range(16):
+        for y in range(16):
+            d=math.hypot(x-7.5,y-7.5); a=math.atan2(y-7.5,x-7.5)
+            if d<7.6 and not(abs(a)<.22 and d>1): t.put(x,y,mul('#4f7d4a',1.12-.03*d-(.16 if int((a+4)*4)%2 else 0)))
+    t.save('block/yeonip'); e=[box((-2,.4,0),(14,.6,16),'#a',faces=('up','down'),uv={'up':[0,0,16,16],'down':[0,0,16,16]}),box((8,.8,9),(18,1,19),'#a',faces=('up','down'),uv={'up':[0,0,16,16],'down':[0,0,16,16]},rot=(0,40,0))]
+    f=Tex(16,16,'#e7a9b4',4).noise(.08)
+    for y in range(16):
+        for x in range(16): f.p[x,y]=mix('#d9788c','#f6e4e0',y/15)
+    f.save('block/yeonkkot')
+    if flower: e+=[box((6.6,1,6.6),(9.4,3,9.4),'#c')]+[box((5.8,2,3.2),(10.2,2.7,8),'#f',rot=(28,k*60,0),org=(8,2,8)) for k in range(6)]+[box((6.4,3,4.8),(9.6,3.6,8),'#f',rot=(52,k*72+20,0),org=(8,3,8)) for k in range(5)]
+    prop(id,ko,e,{'a':'yeonip','f':'yeonkkot','c':'cheon_jade'},shape=[1,0,1,15,1,15],solid=False,collide=False,sound='grass')
+lily('yeonip_pad','연잎',False); lily('yeonkkot_pad','연꽃',True)
+t=Tex(16,16,'#2a2426',5).noise(.16)
+for k in range(5):
+    x,y=t.r.randrange(16),t.r.randrange(16)
+    for _ in range(13):
+        t.put(x%16,y%16,t.r.choice(('#ff9a3a','#f0602a','#ffc25a','#d8431f'))); x+=t.r.choice((-1,0,1)); y+=t.r.choice((0,1,1))
+t.save('block/yongam'); cube('yongam','불 도는 바위',light=11)
+wheel=[box((-1,6.4,2),(17,9.6,5.4),'#b',rot=(0,0,a)) for a in ()]
+for k in range(8):
+    a=k*45; wheel+=[box((7,8,3),(9,30,4.4),'#b',rot=(0,0,a)),box((7,8,11.6),(9,30,13),'#b',rot=(0,0,a)),box((-.6,26.6,3),(16.6,28.8,4.4),'#a',rot=(0,0,a)),box((-.6,26.6,11.6),(16.6,28.8,13),'#a',rot=(0,0,a)),box((7,22,3.6),(8.4,31.6,12.4),'#a',rot=(0,0,a+22.5))]
+prop('mulle','물레방아',wheel+[box((6,6,-4),(10,10,20),'#m')],{'a':'maru_old','b':'bo','m':'mussoe'},shape=[0,0,2,16,16,14],sound='wood')
+axisblk('julnangan','밧줄 난간',[box((7,0,0),(9,15,1.6),'#a'),box((7,0,14.4),(9,15,16),'#a'),box((7.3,12,1),(8.7,13.4,8),'#r',rot=(9,0,0),org=(8,13,1)),box((7.3,12,8),(8.7,13.4,15),'#r',rot=(-9,0,0),org=(8,13,15)),box((7.4,6,1),(8.6,7,15),'#r')],{'a':'bo','r':'cheon_hemp'},[6,0,0,10,16,16])
 os.makedirs(os.path.join(ROOT,'mod/src/main/resources/guryong'),exist_ok=True)
 json.dump(MAN,open(os.path.join(ROOT,'mod/src/main/resources/guryong/blocks.json'),'w'),ensure_ascii=False,indent=0)
 json.dump(LANG,open(os.path.join(HERE,'lang_blocks.json'),'w'),ensure_ascii=False,indent=0)

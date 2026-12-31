@@ -180,6 +180,111 @@
 "sound": "wood"
 },
 {
+"id": "hyeonpan_nakan",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+3,
+12,
+16,
+14,
+16
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "hyeonpan_gwana",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+3,
+12,
+16,
+14,
+16
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "hyeonpan_cheongsong",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+3,
+12,
+16,
+14,
+16
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "hyeonpan_heukcheol",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+3,
+12,
+16,
+14,
+16
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "hyeonpan_baekryeon",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+3,
+12,
+16,
+14,
+16
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "hyeonpan_biyeon",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+3,
+12,
+16,
+14,
+16
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "hyeonpan_hyeoneum",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+3,
+12,
+16,
+14,
+16
+],
+"solid": false,
+"sound": "wood"
+},
+{
 "id": "gitbal_juk",
 "type": "prop",
 "light": 0,
@@ -1806,6 +1911,21 @@
 "sound": "grass"
 },
 {
+"id": "neutip",
+"type": "leaves",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "grass"
+},
+{
 "id": "wangdae",
 "type": "post",
 "light": 0,
@@ -2062,5 +2182,98 @@
 "solid": false,
 "sound": "wool",
 "collide": false
+},
+{
+"id": "byeo",
+"type": "plant",
+"light": 0,
+"shape": [
+2,
+0,
+2,
+14,
+13,
+14
+],
+"solid": false,
+"sound": "grass",
+"collide": false
+},
+{
+"id": "yeonip_pad",
+"type": "prop",
+"light": 0,
+"shape": [
+1,
+0,
+1,
+15,
+1,
+15
+],
+"solid": false,
+"sound": "grass",
+"collide": false
+},
+{
+"id": "yeonkkot_pad",
+"type": "prop",
+"light": 0,
+"shape": [
+1,
+0,
+1,
+15,
+1,
+15
+],
+"solid": false,
+"sound": "grass",
+"collide": false
+},
+{
+"id": "yongam",
+"type": "cube",
+"light": 11,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "mulle",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+0,
+2,
+16,
+16,
+14
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "julnangan",
+"type": "axis",
+"light": 0,
+"shape": [
+6,
+0,
+0,
+10,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
 }
 ]
