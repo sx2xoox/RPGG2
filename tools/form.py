@@ -6,6 +6,22 @@ def rotm(r):
     """게임 쪽 뼈 회전과 같은 순서."""
     x,y,z=[math.radians(v) for v in r]; cx,sx,cy,sy,cz,sz=math.cos(x),math.sin(x),math.cos(y),math.sin(y),math.cos(z),math.sin(z); F=np.diag([1,-1,1])
     return F@np.array([[cz,-sz,0],[sz,cz,0],[0,0,1]])@np.array([[cy,0,sy],[0,1,0],[-sy,0,cy]])@np.array([[1,0,0],[0,cx,-sx],[0,sx,cx]])@F
+def tidy(im):
+    """홀로 튀는 점을 가장 비슷한 이웃 색으로 메운다. 이어진 금과 무늬는 그대로 둔다."""
+    w,h=im.size
+    if w<3 or h<3: return im
+    im=im.convert('RGBA'); p=im.load()
+    for _ in range(2):
+        hit=[]
+        for y in range(h):
+            for x in range(w):
+                c=p[x,y]
+                if not c[3]: continue
+                N=[p[x+a,y+b] for a in(-1,0,1) for b in(-1,0,1) if (a or b) and 0<=x+a<w and 0<=y+b<h and p[x+a,y+b][3]]
+                if N and c not in N: hit.append((x,y,min(N,key=lambda q:(sum((q[i]-c[i])**2 for i in range(3)),q))))
+        if not hit: break
+        for x,y,c in hit: p[x,y]=c
+    return im
 def unit(v): n=np.linalg.norm(v); return v/n if n>1e-9 else v
 class Form(Rig):
     def __init__(s,name,scale=1.0): super().__init__(name,scale); s.q=[]; s.root()
@@ -35,13 +51,13 @@ class Form(Rig):
         if n[1]<.8 and n[1]>-.8 and isinstance(mat,Mat): k=1+.13*n[1]; im=im.convert('RGBA'); im=Image.merge('RGBA',[c.point(lambda v:min(255,int(v*k))) for c in im.split()[:3]]+[im.split()[3]])
         if len(P)!=4 or abs((U[1]-U[0]))>.01 and abs((W[1]-W[0]))>.01 or any(min(abs(a-u0),abs(a-u0-fw))>.05 for a in U) or any(min(abs(a-v0),abs(a-v0-fh))>.05 for a in W):
             K=4; m=Image.new('L',(w*K,h*K),0); ImageDraw.Draw(m).polygon([((a-u0)*K,(c-v0)*K) for a,c in zip(U,W)],fill=255); m=m.resize((w,h),Image.BOX).point(lambda v:255 if v>105 else 0); a=im.split()[3]; im.putalpha(Image.composite(a,Image.new('L',(w,h),0),m))
-        o=ex*u0+ey*v0+n*(P[0]@n); s.q.append((b,o,o+ex*w,o+ey*h,im,glow)); return s
+        o=ex*u0+ey*v0+n*(P[0]@n); im=tidy(im); s.q.append((b,o,o+ex*w,o+ey*h,im,glow)); return s
     def box(s,b,c,size,mat,rot=(0,0,0),piv=None,inf=0,glow=False,skip=''):
         mat=mat if isinstance(mat,(Mat,)) or callable(mat) else Mat(mat); R=rotm(rot); c=V(c); p=V(piv) if piv is not None else c; w,h,d=[v/2+inf for v in size]
         for f,n,q in (('north',(0,0,-1),((-1,1,-1),(1,1,-1),(1,-1,-1),(-1,-1,-1))),('south',(0,0,1),((1,1,1),(-1,1,1),(-1,-1,1),(1,-1,1))),('west',(-1,0,0),((-1,1,1),(-1,1,-1),(-1,-1,-1),(-1,-1,1))),('east',(1,0,0),((1,1,-1),(1,1,1),(1,-1,1),(1,-1,-1))),('up',(0,1,0),((-1,1,1),(1,1,1),(1,1,-1),(-1,1,-1))),('down',(0,-1,0),((-1,-1,-1),(1,-1,-1),(1,-1,1),(-1,-1,1)))):
             if f[0] in skip: continue
             q=[p+R@(c-p+V(a[0]*w,a[1]*h,a[2]*d)) for a in q]; o=q[0]; W=int(round(np.linalg.norm(q[1]-q[0])-2*inf)) or 1; H=int(round(np.linalg.norm(q[3]-q[0])-2*inf)) or 1
-            im=mat.face(f,W,H,hash_(s.name)+len(s.q)*13) if isinstance(mat,Mat) else mat(W,H); s.q.append((b,o,q[1],q[3],im,glow))
+            im=mat.face(f,W,H,hash_(s.name)+len(s.q)*13) if isinstance(mat,Mat) else mat(W,H); im=im if isinstance(mat,Mat) and mat.front and f=='north' else tidy(im); s.q.append((b,o,q[1],q[3],im,glow))
         return s
     def cube(s,b,at,size,mat,inf=0,glow=False): size=tuple(max(1,int(v)) for v in size); return s.box(b,[at[i]+size[i]/2 for i in range(3)],size,mat if isinstance(mat,Mat) else Mat(mat),inf=inf,glow=glow)
     def loft(s,b,rings,mat,axis='y',o=(0,0,0),rot=(0,0,0),glow=False,caps=True,seg=None):
