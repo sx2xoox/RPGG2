@@ -58,4 +58,4 @@ python3 tools/story.py
 ```
 
 실제 서버를 띄워 하는 점검은 `GURYONG_ARENA`에 이름을 주고 `./gradlew :mod:runArena`로 돌린다.
-`drill` 적의 공격, `duel` 문파 비교, `quest` 의뢰 전부, `place` 인물과 우두머리 자리, `play` 일행·거래·귀문곡·탑·저장.
+`drill` 적의 공격, `duel` 문파 비교, `quest` 의뢰 전부, `place` 인물과 우두머리 자리, `boss` 우두머리와 일대일, `deep` 잠긴 마을과 구룡탑 꼭대기, `play` 일행·거래·귀문곡·탑·저장.

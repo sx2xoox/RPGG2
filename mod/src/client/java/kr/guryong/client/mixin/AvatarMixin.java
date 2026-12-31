@@ -14,5 +14,5 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LivingEntityRenderer.class)
 public class AvatarMixin {
     @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At("HEAD"), cancellable = true)
-    void guryong$rig(LivingEntityRenderState s, PoseStack ps, SubmitNodeCollector out, CameraRenderState cam, CallbackInfo ci) { if (s instanceof AvatarRenderState a && PlayerRig.submit(a, ps, out, cam)) ci.cancel(); }
+    void guryong$rig(LivingEntityRenderState s, PoseStack ps, SubmitNodeCollector out, CameraRenderState cam, CallbackInfo ci) { if (s instanceof AvatarRenderState a && (a.isSpectator || PlayerRig.submit(a, ps, out, cam))) ci.cancel(); }
 }
