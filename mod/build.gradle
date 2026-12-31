@@ -1,0 +1,16 @@
+plugins { id 'net.fabricmc.fabric-loom' }
+base { archivesName = 'guryong' }
+loom {
+    splitEnvironmentSourceSets()
+    mods { guryong { sourceSet sourceSets.main; sourceSet sourceSets.client } }
+}
+dependencies {
+    minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+}
+java { sourceCompatibility = targetCompatibility = JavaVersion.VERSION_25 }
+
+processResources { inputs.property 'version', project.version; filesMatching('fabric.mod.json') { expand 'version': project.version } }
+tasks.withType(JavaCompile).configureEach { options.release = 25; options.encoding = 'UTF-8' }
+fabricApi { configureTests { createSourceSet = true; modId = 'guryong-test'; eula = true; enableGameTests = true; enableClientGameTests = true } }

@@ -1,0 +1,1 @@
+{"variants":{"facing=south":{"model":"guryong:block/gitbal_yong"},"facing=west":{"model":"guryong:block/gitbal_yong","y":90},"facing=north":{"model":"guryong:block/gitbal_yong","y":180},"facing=east":{"model":"guryong:block/gitbal_yong","y":270}}}

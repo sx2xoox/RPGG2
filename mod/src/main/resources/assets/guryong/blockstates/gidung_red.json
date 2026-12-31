@@ -1,0 +1,1 @@
+{"multipart":[{"apply":{"model":"guryong:block/gidung_red"}},{"when":{"north":"true"},"apply":{"model":"guryong:block/munseolju"}},{"when":{"east":"true"},"apply":{"model":"guryong:block/munseolju","y":90}},{"when":{"south":"true"},"apply":{"model":"guryong:block/munseolju","y":180}},{"when":{"west":"true"},"apply":{"model":"guryong:block/munseolju","y":270}}]}

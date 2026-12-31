@@ -1,0 +1,2066 @@
+[
+{
+"id": "hyeonpan_gaekjan",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+3,
+12,
+16,
+14,
+16
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "hyeonpan_daejang",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+3,
+12,
+16,
+14,
+16
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "hyeonpan_yakbang",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+3,
+12,
+16,
+14,
+16
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "hyeonpan_geoyeseo",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+3,
+12,
+16,
+14,
+16
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "hyeonpan_pyoguk",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+3,
+12,
+16,
+14,
+16
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "hyeonpan_muyeong",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+3,
+12,
+16,
+14,
+16
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "hyeonpan_guryongtap",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+3,
+12,
+16,
+14,
+16
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "hyeonpan_gwimun",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+3,
+12,
+16,
+14,
+16
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "hyeonpan_ilju",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+3,
+12,
+16,
+14,
+16
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "hyeonpan_sanjang",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+3,
+12,
+16,
+14,
+16
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "hyeonpan_juga",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+3,
+12,
+16,
+14,
+16
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "hyeonpan_bukseol",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+3,
+12,
+16,
+14,
+16
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "gitbal_juk",
+"type": "prop",
+"light": 0,
+"shape": [
+6,
+0,
+0,
+10,
+16,
+4
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "gitbal_yong",
+"type": "prop",
+"light": 0,
+"shape": [
+6,
+0,
+0,
+10,
+16,
+4
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "gitbal_pyo",
+"type": "prop",
+"light": 0,
+"shape": [
+6,
+0,
+0,
+10,
+16,
+4
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "gitbal_mu",
+"type": "prop",
+"light": 0,
+"shape": [
+6,
+0,
+0,
+10,
+16,
+4
+],
+"solid": false,
+"sound": "wood"
+},
+{
+"id": "noren",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+8,
+7,
+16,
+16,
+9
+],
+"solid": false,
+"sound": "wool",
+"collide": false
+},
+{
+"id": "giwa",
+"type": "roof",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "giwa_chunyeo",
+"type": "hip",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "giwa_maru",
+"type": "ridge",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "giwa_moss",
+"type": "roof",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "giwa_moss_chunyeo",
+"type": "hip",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "giwa_moss_maru",
+"type": "ridge",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "cheonggiwa",
+"type": "roof",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "cheonggiwa_chunyeo",
+"type": "hip",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "cheonggiwa_maru",
+"type": "ridge",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "choga",
+"type": "roof",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "choga_chunyeo",
+"type": "hip",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "choga_maru",
+"type": "ridge",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "jeolbyeong",
+"type": "prop",
+"light": 0,
+"shape": [
+4,
+0,
+4,
+12,
+16,
+12
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "gidung_red",
+"type": "column",
+"light": 0,
+"shape": [
+3,
+0,
+3,
+13,
+16,
+13
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "gidung_red_cho",
+"type": "column",
+"light": 0,
+"shape": [
+3,
+0,
+3,
+13,
+16,
+13
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "gidung_red_gong",
+"type": "column",
+"light": 0,
+"shape": [
+3,
+0,
+3,
+13,
+16,
+13
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "gidung_brown",
+"type": "column",
+"light": 0,
+"shape": [
+3,
+0,
+3,
+13,
+16,
+13
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "gidung_brown_cho",
+"type": "column",
+"light": 0,
+"shape": [
+3,
+0,
+3,
+13,
+16,
+13
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "gidung_brown_gong",
+"type": "column",
+"light": 0,
+"shape": [
+3,
+0,
+3,
+13,
+16,
+13
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "gidung_old",
+"type": "column",
+"light": 0,
+"shape": [
+3,
+0,
+3,
+13,
+16,
+13
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "gidung_old_cho",
+"type": "column",
+"light": 0,
+"shape": [
+3,
+0,
+3,
+13,
+16,
+13
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "gidung_old_gong",
+"type": "column",
+"light": 0,
+"shape": [
+3,
+0,
+3,
+13,
+16,
+13
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "changbang",
+"type": "axis",
+"light": 0,
+"shape": [
+3,
+2,
+0,
+13,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "changbang_old",
+"type": "axis",
+"light": 0,
+"shape": [
+3,
+2,
+0,
+13,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "deulbo",
+"type": "axis",
+"light": 0,
+"shape": [
+3,
+2,
+0,
+13,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "chang_grid",
+"type": "axis",
+"light": 0,
+"shape": [
+6,
+0,
+0,
+10,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "chang_ddi",
+"type": "axis",
+"light": 0,
+"shape": [
+6,
+0,
+0,
+10,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "chang_low",
+"type": "axis",
+"light": 0,
+"shape": [
+6,
+0,
+0,
+10,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "chang_grid_lit",
+"type": "axis",
+"light": 10,
+"shape": [
+6,
+0,
+0,
+10,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "chang_ddi_lit",
+"type": "axis",
+"light": 10,
+"shape": [
+6,
+0,
+0,
+10,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "byeok_hoe",
+"type": "axis",
+"light": 0,
+"shape": [
+5,
+0,
+0,
+11,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "byeok_hoe_old",
+"type": "axis",
+"light": 0,
+"shape": [
+5,
+0,
+0,
+11,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "byeok_hwangto",
+"type": "axis",
+"light": 0,
+"shape": [
+5,
+0,
+0,
+11,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "byeok_panja",
+"type": "axis",
+"light": 0,
+"shape": [
+6,
+0,
+0,
+10,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "byeok_insang",
+"type": "axis",
+"light": 0,
+"shape": [
+5,
+0,
+0,
+11,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "maru",
+"type": "cube",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "maru_old",
+"type": "cube",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "panja",
+"type": "cube",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "panja_red",
+"type": "cube",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "hoe",
+"type": "cube",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "hoe_old",
+"type": "cube",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "hwangto",
+"type": "cube",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "gidan",
+"type": "cube",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "gidan_moss",
+"type": "cube",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "bakseok",
+"type": "cube",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "bakseok_moss",
+"type": "cube",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "panseok",
+"type": "cube",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "panseok_moss",
+"type": "cube",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "gidan_slab",
+"type": "slab",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "gidan_stairs",
+"type": "stairs",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone",
+"of": "gidan"
+},
+{
+"id": "gidan_moss_slab",
+"type": "slab",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "gidan_moss_stairs",
+"type": "stairs",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone",
+"of": "gidan_moss"
+},
+{
+"id": "panseok_slab",
+"type": "slab",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "panseok_stairs",
+"type": "stairs",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone",
+"of": "panseok"
+},
+{
+"id": "panseok_moss_slab",
+"type": "slab",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "panseok_moss_stairs",
+"type": "stairs",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone",
+"of": "panseok_moss"
+},
+{
+"id": "bakseok_slab",
+"type": "slab",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "bakseok_stairs",
+"type": "stairs",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone",
+"of": "bakseok"
+},
+{
+"id": "maru_slab",
+"type": "slab",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "maru_stairs",
+"type": "stairs",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "wood",
+"of": "maru"
+},
+{
+"id": "maru_old_slab",
+"type": "slab",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "maru_old_stairs",
+"type": "stairs",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "wood",
+"of": "maru_old"
+},
+{
+"id": "nangan_red",
+"type": "fence",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "nangan_old",
+"type": "fence",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "deungrong_red",
+"type": "prop",
+"light": 13,
+"shape": [
+3,
+0,
+3,
+13,
+16,
+13
+],
+"solid": false,
+"sound": "wool",
+"collide": false
+},
+{
+"id": "deungrong_blue",
+"type": "prop",
+"light": 11,
+"shape": [
+3,
+0,
+3,
+13,
+16,
+13
+],
+"solid": false,
+"sound": "wool",
+"collide": false
+},
+{
+"id": "deungrong_old",
+"type": "prop",
+"light": 4,
+"shape": [
+3,
+0,
+3,
+13,
+16,
+13
+],
+"solid": false,
+"sound": "wool",
+"collide": false
+},
+{
+"id": "deungdae",
+"type": "prop",
+"light": 13,
+"shape": [
+6,
+0,
+6,
+10,
+16,
+10
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "seokdeung",
+"type": "prop",
+"light": 12,
+"shape": [
+3,
+0,
+3,
+13,
+16,
+13
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "hyangro",
+"type": "prop",
+"light": 6,
+"shape": [
+2,
+0,
+2,
+14,
+13,
+14
+],
+"solid": true,
+"sound": "stone",
+"smoke": true
+},
+{
+"id": "hwaro",
+"type": "prop",
+"light": 14,
+"shape": [
+2,
+0,
+2,
+14,
+12,
+14
+],
+"solid": true,
+"sound": "stone",
+"smoke": true
+},
+{
+"id": "jangdok_big",
+"type": "prop",
+"light": 0,
+"shape": [
+2,
+0,
+2,
+14,
+16,
+14
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "jangdok_set",
+"type": "prop",
+"light": 0,
+"shape": [
+1,
+0,
+1,
+15,
+10,
+15
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "gwejjak",
+"type": "prop",
+"light": 0,
+"shape": [
+1,
+0,
+2,
+15,
+12,
+14
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "jimjak",
+"type": "prop",
+"light": 0,
+"shape": [
+1,
+0,
+1,
+15,
+10,
+15
+],
+"solid": true,
+"sound": "wool"
+},
+{
+"id": "pyeongsang",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+7,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "soban",
+"type": "prop",
+"light": 0,
+"shape": [
+1,
+0,
+1,
+15,
+8,
+15
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "bangseok",
+"type": "prop",
+"light": 0,
+"shape": [
+2,
+0,
+2,
+14,
+2,
+14
+],
+"solid": false,
+"sound": "wool"
+},
+{
+"id": "yakjang",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+0,
+2,
+16,
+16,
+15
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "chaekjang",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+0,
+3,
+16,
+16,
+13
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "geomga",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+0,
+5,
+16,
+16,
+11
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "moru",
+"type": "prop",
+"light": 0,
+"shape": [
+1,
+0,
+4,
+15,
+12,
+12
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "buk",
+"type": "prop",
+"light": 0,
+"shape": [
+1,
+0,
+4,
+15,
+16,
+12
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "umul",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+12,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "suremae",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "jwapan_red",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+10,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "jwapan_indigo",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+10,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "jwapan_jade",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+10,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "haetae",
+"type": "prop",
+"light": 0,
+"shape": [
+1,
+0,
+0,
+15,
+16,
+16
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "jangseung",
+"type": "prop",
+"light": 0,
+"shape": [
+4,
+0,
+4,
+12,
+16,
+12
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "jongi",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+6,
+7,
+16,
+14,
+9
+],
+"solid": false,
+"sound": "wool",
+"collide": false
+},
+{
+"id": "garodeung",
+"type": "prop",
+"light": 11,
+"shape": [
+0,
+4,
+6,
+16,
+14,
+10
+],
+"solid": false,
+"sound": "wool",
+"collide": false
+},
+{
+"id": "bae",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+6,
+16
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "yongseok",
+"type": "prop",
+"light": 7,
+"shape": [
+1,
+0,
+1,
+15,
+16,
+15
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "gwihwan",
+"type": "prop",
+"light": 15,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "stone",
+"smoke": true
+},
+{
+"id": "danpung_red",
+"type": "leaves",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "grass",
+"fall": "#c04526"
+},
+{
+"id": "danpung_orange",
+"type": "leaves",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "grass",
+"fall": "#d8892c"
+},
+{
+"id": "danpung_yellow",
+"type": "leaves",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "grass",
+"fall": "#dcb83e"
+},
+{
+"id": "solip",
+"type": "leaves",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "grass"
+},
+{
+"id": "daeip",
+"type": "leaves",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "grass",
+"fall": "#7ba650"
+},
+{
+"id": "maehwa",
+"type": "leaves",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "grass",
+"fall": "#f0d0d4"
+},
+{
+"id": "beodeul",
+"type": "leaves",
+"light": 0,
+"shape": [
+0,
+0,
+0,
+16,
+16,
+16
+],
+"solid": true,
+"sound": "grass"
+},
+{
+"id": "wangdae",
+"type": "post",
+"light": 0,
+"shape": [
+5,
+0,
+5,
+11,
+16,
+11
+],
+"solid": true,
+"sound": "bamboo"
+},
+{
+"id": "eoksae",
+"type": "plant",
+"light": 0,
+"shape": [
+2,
+0,
+2,
+14,
+14,
+14
+],
+"solid": false,
+"sound": "grass",
+"collide": false
+},
+{
+"id": "nakyeop",
+"type": "plant",
+"light": 0,
+"shape": [
+2,
+0,
+2,
+14,
+3,
+14
+],
+"solid": false,
+"sound": "grass",
+"collide": false
+},
+{
+"id": "galdae",
+"type": "plant",
+"light": 0,
+"shape": [
+2,
+0,
+2,
+14,
+16,
+14
+],
+"solid": false,
+"sound": "grass",
+"collide": false
+},
+{
+"id": "yakcho_dangui",
+"type": "plant",
+"light": 0,
+"shape": [
+2,
+0,
+2,
+14,
+12,
+14
+],
+"solid": false,
+"sound": "grass",
+"collide": false,
+"node": "herb"
+},
+{
+"id": "yakcho_seolcho",
+"type": "plant",
+"light": 0,
+"shape": [
+2,
+0,
+2,
+14,
+12,
+14
+],
+"solid": false,
+"sound": "grass",
+"collide": false,
+"node": "herb"
+},
+{
+"id": "yakcho_hongsam",
+"type": "plant",
+"light": 0,
+"shape": [
+2,
+0,
+2,
+14,
+12,
+14
+],
+"solid": false,
+"sound": "grass",
+"collide": false,
+"node": "herb"
+},
+{
+"id": "yakcho_yeongji",
+"type": "plant",
+"light": 0,
+"shape": [
+2,
+0,
+2,
+14,
+12,
+14
+],
+"solid": false,
+"sound": "grass",
+"collide": false,
+"node": "herb"
+},
+{
+"id": "yakcho_gwihwa",
+"type": "plant",
+"light": 5,
+"shape": [
+2,
+0,
+2,
+14,
+12,
+14
+],
+"solid": false,
+"sound": "grass",
+"collide": false,
+"node": "herb"
+},
+{
+"id": "gwang_cheol",
+"type": "prop",
+"light": 0,
+"shape": [
+1,
+0,
+1,
+15,
+12,
+15
+],
+"solid": true,
+"sound": "stone",
+"node": "ore"
+},
+{
+"id": "gwang_cheongdong",
+"type": "prop",
+"light": 0,
+"shape": [
+1,
+0,
+1,
+15,
+12,
+15
+],
+"solid": true,
+"sound": "stone",
+"node": "ore"
+},
+{
+"id": "gwang_hanok",
+"type": "prop",
+"light": 5,
+"shape": [
+1,
+0,
+1,
+15,
+12,
+15
+],
+"solid": true,
+"sound": "stone",
+"node": "ore"
+},
+{
+"id": "gwang_heuk",
+"type": "prop",
+"light": 3,
+"shape": [
+1,
+0,
+1,
+15,
+12,
+15
+],
+"solid": true,
+"sound": "stone",
+"node": "ore"
+},
+{
+"id": "doltap",
+"type": "prop",
+"light": 0,
+"shape": [
+2,
+0,
+2,
+14,
+14,
+14
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "daetdol",
+"type": "prop",
+"light": 0,
+"shape": [
+0,
+0,
+3,
+16,
+5,
+13
+],
+"solid": true,
+"sound": "stone"
+},
+{
+"id": "hojeop",
+"type": "prop",
+"light": 0,
+"shape": [
+1,
+0,
+14,
+15,
+16,
+16
+],
+"solid": false,
+"sound": "wool",
+"collide": false
+}
+]

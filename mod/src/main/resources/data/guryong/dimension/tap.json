@@ -1,0 +1,13 @@
+{
+ "type": "guryong:tap",
+ "generator": {
+  "type": "guryong:gangho",
+  "tower": true,
+  "biome_source": {
+   "type": "guryong:regions",
+   "biomes": [
+    "guryong:tapgol"
+   ]
+  }
+ }
+}

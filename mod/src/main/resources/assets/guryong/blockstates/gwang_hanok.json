@@ -1,0 +1,1 @@
+{"variants":{"facing=south":{"model":"guryong:block/gwang_hanok"},"facing=west":{"model":"guryong:block/gwang_hanok","y":90},"facing=north":{"model":"guryong:block/gwang_hanok","y":180},"facing=east":{"model":"guryong:block/gwang_hanok","y":270}}}

@@ -1,0 +1,4 @@
+{ "schemaVersion": 1, "id": "guryong", "version": "${version}", "name": "구룡강호", "description": "물이 마른 강호를 걷는 동양 무협 오픈월드 RPG", "license": "MIT", "environment": "*",
+  "entrypoints": { "main": ["kr.guryong.Guryong"], "client": ["kr.guryong.client.GuryongClient"] },
+  "mixins": ["guryong.mixins.json", { "config": "guryong.client.mixins.json", "environment": "client" }],
+  "depends": { "fabricloader": ">=0.20.0", "minecraft": "26.4", "java": ">=25", "fabric-api": "*" } }

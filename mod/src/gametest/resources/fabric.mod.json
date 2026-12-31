@@ -1,0 +1,1 @@
+{ "schemaVersion": 1, "id": "guryong-test", "version": "1.0.0", "name": "구룡강호 검증", "environment": "*", "entrypoints": { "fabric-gametest": [], "fabric-client-gametest": ["kr.guryong.test.Shots"] }, "depends": { "guryong": "*" } }

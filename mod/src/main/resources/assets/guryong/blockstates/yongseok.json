@@ -1,0 +1,1 @@
+{"variants":{"facing=south":{"model":"guryong:block/yongseok"},"facing=west":{"model":"guryong:block/yongseok","y":90},"facing=north":{"model":"guryong:block/yongseok","y":180},"facing=east":{"model":"guryong:block/yongseok","y":270}}}
