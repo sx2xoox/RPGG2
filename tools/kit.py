@@ -272,7 +272,7 @@ def quad(n,fur='#7c7466',belly=None,dark=None,scale=1.0,L=34,H=17,W=14,B=15,hip=
     r=Form(n,scale); dark=dark or mul(fur,.62); belly=belly or mix(fur,'#e8dcc6',.45); m=C(fur,kind,deco=deco); bm=C(belly,kind); cy=H+B/2
     r.bone('hip','root',(0,cy,L*.3)).bone('chest','hip',(0,cy,0))
     pick=lambda i,k:bm if k in(4,) else m
-    r.loft('chest',[(-L/2-1,cy+1,W*.62,B*.66),(-L/2+5,cy+hump*.6,W,B+hump*.8),(-L*.12,cy+hump*.5-sag,W*.97,B+hump*.6),(2,cy-sag*.5,W*.92,B*.95)],m,axis='z'); r.loft('hip',[(0,cy-sag*.5,W*.9,B*.93),(L*.3,cy,W*hip[0],B*hip[1]),(L/2-1,cy+.6,W*hip[0]*.9,B*hip[1]*.86),(L/2+1.6,cy+1,W*.5,B*.5)],m,axis='z')
+    r.loft('chest',[(-L/2-1,cy+1,W*.62,B*.66),(-L/2+5,cy+hump*.6,W,B+hump*.8),(-L*.12,cy+hump*.5-sag,W*.97,B+hump*.6),(2,cy-sag*.5,W*.92,B*.95),(L*.13,cy-sag*.4,W*.84,B*.84),(L*.27,cy,W*.6,B*.6)],m,axis='z'); r.loft('hip',[(-L*.26,cy+hump*.3-sag*.6,W*.62,B*.62),(-L*.12,cy+hump*.2-sag*.6,W*.82,B*.82),(0,cy-sag*.5,W*.9,B*.93),(L*.3,cy,W*hip[0],B*hip[1]),(L/2-1,cy+.6,W*hip[0]*.9,B*hip[1]*.86),(L/2+1.6,cy+1,W*.5,B*.5)],m,axis='z')
     r.box('chest',(0,H+.4-sag,-L*.18),(W*.62,1.6,L*.56),bm); r.box('hip',(0,H+1,L*.2),(W*.5,1.4,L*.3),bm)
     hx0,hy,hz=0,cy+B*.3+hump*.5+neck[1],-L/2-neck[0]; hw,hh,hd=head; r.bone('head','chest',(0,hy-2,hz+3)); r.rod('chest',(0,cy+B*.12,-L/2+4),(0,hy-1,hz+1),max(6,W*.62),m,w2=hw*.78,c=.45)
     r.loft('head',[(hz-hd+2,hy-.6,hw*.74,hh*.74),(hz-hd*.6,hy,hw,hh),(hz,hy,hw*.98,hh*.98),(hz+2.6,hy-.4,hw*.7,hh*.7)],m,axis='z'); sw,sh,sl,dr=snout; z0=hz-hd+3; sm=C(snoutc or mix(fur,belly,.5),kind); up=sh*.66

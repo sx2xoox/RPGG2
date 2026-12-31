@@ -14,3 +14,4 @@ java { sourceCompatibility = targetCompatibility = JavaVersion.VERSION_25 }
 processResources { inputs.property 'version', project.version; filesMatching('fabric.mod.json') { expand 'version': project.version } }
 tasks.withType(JavaCompile).configureEach { options.release = 25; options.encoding = 'UTF-8' }
 fabricApi { configureTests { createSourceSet = true; modId = 'guryong-test'; eula = true; enableGameTests = true; enableClientGameTests = true } }
+loom { runs { arena { server(); source sourceSets.gametest; runDir = 'build/run/arena'; ideConfigGenerated = false; environmentVariable 'GURYONG_ARENA', System.getenv('GURYONG_ARENA') ?: 'all' } } }

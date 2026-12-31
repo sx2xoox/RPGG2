@@ -22,7 +22,7 @@ public final class Skills {
         add(s, 3, "banwol", "반월참", "반달 모양 검기를 날린다. 여럿을 꿰뚫는다.").use(20, 9, 14, "slash2", "crescent").hit(6, SHOT, 16, 2.4, 2.75, .35, 8).lv(7);
         add(s, 4, "songrim", "송림검진", "제자리에서 다섯 번 연달아 벤다. 마지막 칼이 가장 무겁다.").use(28, 15, 24, "flurry", "flurry").many(4, 4, 4, ARC, 4.0, 130, .82, .02, 5).hit(21, ARC, 4.6, 140, 1.7, .8, 12).lv(12);
         add(s, 5, "mansong", "만송귀일", "소나무 검기 여덟 자루를 불러 내리꽂고, 한칼로 거둔다.").use(0, 1, 44, "ult_sword", "ult_pine").many(10, 3, 8, TARGET, 6, 5.0, .95, 0, 6).hit(38, CIRCLE, 7, 0, 4.6, 1.2, 24).lv(16);
-        add(s, 6, "dash", "청송보", "짧게 미끄러져 피한다.").use(0, 1.6, 7, "dash", "dash").move(1.15, .08).eff("evade", .3);
+        add(s, 6, "dash", "청송보", "짧게 미끄러져 피한다.").use(0, 1.2, 7, "dash", "dash").move(1.15, .08).eff("evade", .42);
 
         s = Sect.HEUKCHEOL;
         add(s, 0, "b1", "쇠메질 하나", "어깨로 끌어 내리친다.").use(0, 0, 15, "heavy1", "slash_big").hit(7, ARC, 4.0, 130, 1.40, .35, 9).move(.2, 0);
@@ -58,15 +58,15 @@ public final class Skills {
         add(s, 6, "dash", "비연보", "제비처럼 낮게 난다. 두 번까지 이어 쓴다.").use(0, 1.2, 6, "dash", "dash").move(1.4, .1).eff("evade", .32).eff("charges", 2);
 
         s = Sect.HYEONEUM;
-        add(s, 0, "b1", "튕김음 하나", "줄을 튕겨 소리를 쏜다.").use(0, 0, 10, "pluck1", "note").hit(3, SHOT, 13, 1.1, .85, .1, 3);
-        add(s, 0, "b2", "튕김음 둘", "낮은 음을 잇는다.").use(0, 0, 10, "pluck2", "note").hit(3, SHOT, 13, 1.1, .87, .1, 3).step(1);
-        add(s, 0, "b3", "튕김음 셋", "세 줄을 한꺼번에 뜯는다.").use(0, 0, 14, "strum", "note_wave").hit(5, SHOT, 13, 2.2, 1.18, .35, 6).step(2);
+        add(s, 0, "b1", "튕김음 하나", "줄을 튕겨 소리를 쏜다.").use(0, 0, 10, "pluck1", "note").hit(3, SHOT, 13, 1.7, .85, .1, 5);
+        add(s, 0, "b2", "튕김음 둘", "낮은 음을 잇는다.").use(0, 0, 10, "pluck2", "note").hit(3, SHOT, 13, 1.7, .87, .1, 5).step(1);
+        add(s, 0, "b3", "튕김음 셋", "세 줄을 한꺼번에 뜯는다.").use(0, 0, 14, "strum", "note_wave").hit(5, SHOT, 13, 2.6, 1.18, .35, 9).step(2);
         add(s, 1, "paeum", "파음", "앞쪽으로 거친 소리를 터뜨린다. 밀려난 적은 발이 무거워진다.").use(15, 6, 13, "strum", "sonic").hit(5, ARC, 6.0, 90, 2.1, 1.0, 10).eff("slow", 3);
         add(s, 2, "gyeoreum", "결음", "겨눈 곳에 음을 엮어 발을 묶는다.").use(20, 11, 15, "strum", "bind").hit(8, TARGET, 12, 3.6, 1.95, 0, 8).eff("root", 2).lv(3);
-        add(s, 3, "sanjo", "산조", "몰아치는 가락. 소리 다섯 가닥이 잇달아 날아간다.").use(24, 10, 26, "flurry_pluck", "note_rush").many(4, 4, 5, SHOT, 15, 1.3, .80, .05, 4).lv(7);
+        add(s, 3, "sanjo", "산조", "몰아치는 가락. 소리 다섯 가닥이 잇달아 날아간다.").use(24, 10, 26, "flurry_pluck", "note_rush").many(4, 4, 5, SHOT, 15, 2.0, .80, .05, 4).lv(7);
         add(s, 4, "heungchwi", "흥취", "흥을 돋운다. 곁의 동행이 더 빠르고 매섭게 친다.").use(26, 20, 14, "strum", "cheer").eff("atkup", .14).eff("hasteup", .08).eff("buff", 9).eff("party", 14).lv(12);
         add(s, 5, "nagan", "천음낙안", "하늘에서 소리가 쏟아진다. 닿은 적은 제대로 걷지 못한다.").use(0, 1, 46, "ult_music", "ult_sound").many(10, 4, 8, TARGET, 13, 6.5, .84, 0, 6).hit(43, TARGET, 13, 7, 2.9, .8, 20).eff("slow", 4).lv(16);
-        add(s, 6, "dash", "현음보", "소리를 딛고 뒤로 물러난다.").use(0, 1.8, 7, "dash", "dash").move(1.15, .1).eff("evade", .3);
+        add(s, 6, "dash", "현음보", "소리를 딛고 뒤로 물러난다.").use(0, 1.3, 7, "dash", "dash").move(1.15, .1).eff("evade", .45);
 
         for (Sect x : Sect.values()) { Skill[][] a = new Skill[7][]; for (int i = 0; i < 7; i++) { int q = i; a[i] = ALL.values().stream().filter(k -> k.sect == x && k.slot == q).sorted(Comparator.comparingInt(k -> k.step)).toArray(Skill[]::new); } BY.put(x, a); }
     }

@@ -7,13 +7,13 @@ public final class Sim {
     public record Out(double solo, double three, double ehp, double support) {}
     /** targets: 적 수. 범위에 드는 적은 넓은 무공일수록 많다. */
     public static double dps(Sect s, int lv, int targets, Collection<Gear> gear, int ticks) {
-        Stats st = Stats.of(s, lv, 0, gear); double qi = 100, gise = 0, dmg = 0, burn = 0, buffAtk = 0; int burnT = 0, buffT = 0, step = 0; boolean mark = false; int[] cd = new int[7]; double melee = s == Sect.HYEONEUM ? 1 : s == Sect.BIYEON ? .91 : .90;   // 붙어야 하는 문파는 피하느라 손을 놓는 시간이 있다
+        Stats st = Stats.of(s, lv, 0, gear); double qi = 100, gise = 0, dmg = 0, burn = 0, buffAtk = 0; int burnT = 0, buffT = 0, step = 0; boolean mark = false; int[] cd = new int[7]; double melee = switch (s) { case CHEONGSONG -> 0.90; case HEUKCHEOL -> 0.75; case BAEKRYEON -> 0.74; case BIYEON -> 0.99; case HYEONEUM -> 0.76; };   // 피하고 쫓느라 손을 놓는 시간. 실제 전투(Arena)에서 잰 값이다
         for (int t = 0; t < ticks; ) {
             Skill k = null; double bv = 0;
             for (int i = 0; i < 6; i++) { Skill q = Skills.at(s, i, i == 0 ? step : 0); if (q.level > lv || i > 0 && i < 5 && (cd[i] > t || qi < q.cost) || i == 5 && gise < 100) continue; double v = value(q, targets, st) / Math.max(4, q.time); if (i == 5) v *= 3; if (q.e("atkup") > 0) v = buffT <= t ? 99 : 0; if (q.e("mark") > 0) v = 50; if (q.e("guard") > 0) v = q.e("counter") * .62 / 13; if (v > bv) { bv = v; k = q; } }
             int time = Math.max(4, (int) Math.round(k.time * (buffT > t ? 1 - .08 : 1))); if (k.e("guard") > 0) time = 13;   // 맞는 순간 되받아친다
             double a = st.atk * (buffT > t ? 1 + buffAtk : 1), crit = 1 + st.crit * (st.cdmg - 1), d = value(k, targets, st) * a * crit; if (k.e("guard") > 0) d = k.e("counter") * .62 * a * crit; if (mark && !k.hits.isEmpty()) { d *= 1 + (st.cdmg * 1.35 - crit) / crit * Math.min(1, 1.3 / k.hits.size()); mark = false; } if (k.e("mark") > 0) mark = true;
-            dmg += d * (s == Sect.HYEONEUM ? 1 : melee); if (k.e("burn") > 0) { burn = k.e("burn") * a; burnT = t + 80; } if (k.e("atkup") > 0) { buffAtk = k.e("atkup"); buffT = t + (int) (k.e("buff") * 20); }
+            dmg += d * melee; if (k.e("burn") > 0) { burn = k.e("burn") * a; burnT = t + 80; } if (k.e("atkup") > 0) { buffAtk = k.e("atkup"); buffT = t + (int) (k.e("buff") * 20); }
             if (k.slot > 0 && k.slot < 5) { qi -= k.cost; cd[k.slot] = t + (int) (k.cd * (1 - st.haste)); } if (k.slot == 5) gise = 0; else gise += k.slot == 0 ? 2.4 : 5; step = k.slot == 0 ? step + 1 : 0;
             for (int i = 0; i < time; i++) { if (burnT > t) dmg += burn / 20 * Math.min(targets, 3); qi = Math.min(100, qi + .36 * st.qi); t++; }
         }

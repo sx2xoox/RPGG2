@@ -11,7 +11,7 @@ public final class Stats {
         Stats t = new Stats(); double c = curve(lv), w = 0, ot = 0, g = 0, sh = 0, p = 0; Map<Gear.Opt, Double> o = new EnumMap<>(Gear.Opt.class);
         for (Gear x : gear) { if (x == null) continue; double v = Math.min(x.power(), (lv + 4) * 2.2); switch (x.slot) { case MUGI -> w += v; case OT -> ot += v; case JANGGAP -> g += v; case SIN -> sh += v; case PAE -> p += v; } for (Gear.Opt k : x.opts.keySet()) o.merge(k, x.val(k), Double::sum); }
         double sh0 = s == null ? 1 : s.hp, sd = s == null ? 1 : s.def, r = 1 + .004 * Math.min(200, realm);
-        t.atk = (10 * c + 1.35 * w + .45 * g) * (1 + o(o, Gear.Opt.ATK)) * r; t.hp = (120 * c + 9 * ot + 7 * p) * sh0 * (1 + o(o, Gear.Opt.HP)) * r; t.def = (8 * c + 1.0 * ot + .8 * sh) * sd * (1 + o(o, Gear.Opt.DEF)) * r;
+        t.atk = (s == null ? 1 : s.atk) * (10 * c + 1.35 * w + .45 * g) * (1 + o(o, Gear.Opt.ATK)) * r; t.hp = (120 * c + 9 * ot + 7 * p) * sh0 * (1 + o(o, Gear.Opt.HP)) * r; t.def = (8 * c + 1.0 * ot + .8 * sh) * sd * (1 + o(o, Gear.Opt.DEF)) * r;
         t.crit += o(o, Gear.Opt.CRIT) + (s == Sect.BIYEON ? .10 : 0); t.cdmg += o(o, Gear.Opt.CDMG); t.haste = Math.min(.35, o(o, Gear.Opt.HASTE)); t.qi += o(o, Gear.Opt.QI); t.leech = Math.min(.08, o(o, Gear.Opt.LEECH)); t.boss = o(o, Gear.Opt.BOSS); t.many = o(o, Gear.Opt.MANY); t.dodge = Math.min(.45, o(o, Gear.Opt.DODGE)); t.luck = o(o, Gear.Opt.LUCK); t.gather = o(o, Gear.Opt.GATHER); t.guard = Math.min(.2, o(o, Gear.Opt.GUARD)); t.gise = o(o, Gear.Opt.GISE); return t;
     }
     static double o(Map<Gear.Opt, Double> m, Gear.Opt k) { return m.getOrDefault(k, 0.0); }

@@ -21,5 +21,5 @@ public final class Craft {
         r(k, 38, "@MUGI:42", 1, 400, "한옥 가루로 식힌다. 하루에 한 자루가 고작이다.", "hyeoncheol", 14, "hanok", 6, "yongjuk", 1); r(k, 40, "@OT:42", 1, 380, "이무기 비늘로 짠 옷.", "bineul", 1, "gapgak", 8, "bidan", 5); r(k, 42, "@PAE:44", 1, 380, "용의 무늬를 새긴다.", "bineul", 1, "hanok", 8, "eunpyeon", 6); r(k, 44, "yongjuk", 1, 120, "비늘을 곱게 간다.", "gapgak", 4, "hanok", 3, "gwihwa", 2);
     }
     /** 낚시로 무엇이 낚이는지. sea면 바다. */
-    public static String fish(Random r, int lv, boolean sea, double good) { double q = r.nextDouble() * (1 + lv * .012 + good); if (lv >= 20 && q > 1.42) return "geumi"; if (sea && lv >= 24 && q > .8) return "bitdom"; if (lv >= 14 && q > .72) return "ssogari"; if (lv >= 5 && q > .45) return "eunoe"; return "bungeo"; }
+    public static String fish(Random r, int lv, boolean sea, double good) { double q = r.nextDouble() * (1 + lv * .012 + good); if (lv >= 15 && q > (lv < 20 ? 1.27 : 1.42)) return "geumi"; if (sea && lv >= 14 && q > (lv < 24 ? 1.02 : .8)) return "bitdom"; if (lv >= 14 && q > .72) return "ssogari"; if (lv >= 5 && q > .45) return "eunoe"; return "bungeo"; }
 }

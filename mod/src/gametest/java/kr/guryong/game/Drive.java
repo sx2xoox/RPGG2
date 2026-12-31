@@ -21,7 +21,7 @@ public final class Drive {
     public static Fighter guest(MinecraftServer s, String name) { FakePlayer p = FakePlayer.get(s.overworld(), new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name)); PlayerData d = new PlayerData(); d.uid = p.getUUID().toString(); d.name = name; d.started = true; d.sect = Sect.BAEKRYEON; for (Craft.Job j : Craft.Job.values()) d.job(j); Fighter f = new Fighter(p, d); Game.F.put(p.getUUID(), f); Game.world.seen.put(d.uid, System.currentTimeMillis()); return f; }
     public static void drop(Fighter f) { Party.leave(f); Game.F.remove(f.p.getUUID()); }
     public static void beside(Fighter a, Fighter b) { a.p.teleportTo(b.p.level(), b.p.getX() + 1, b.p.getY(), b.p.getZ(), Set.of(), 0, 0, false); }
-    public static void to(Fighter f, String mark) { BlockPos b = Game.marks().get(mark); Game.warp(f, Game.server.overworld(), b); }
+    public static void to(Fighter f, String mark) { BlockPos b = Game.marks().get(mark); ServerLevel l = Game.server.overworld(); Game.warp(f, l, b); if (f.p instanceof net.fabricmc.fabric.api.entity.FakePlayer) { Vec3 v = Spawner.floor(l, b); f.p.snapTo(v.x, v.y + .05, v.z, 0, 0); l.getChunkSource().move(f.p); } }
     public static void grow(Fighter f, int lv, Sect s) { f.d.lv = lv; f.d.sect = s; f.d.on.clear(); for (Gear g : Sim.kit(s, lv)) { g.uid = UUID.randomUUID().toString(); f.d.on.put(g.slot, g); } f.recalc(); f.hp = f.st.hp; f.qi = 100; Arrays.fill(f.cd, 0); }
     public static void wipe(ServerLevel l) { for (GMob m : l.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(GMob.class), x -> true)) m.discard(); }
 
@@ -66,15 +66,23 @@ public final class Drive {
     public static final class Bot {
         final Fighter f; final List<GMob> foes; public int t; public final double hp0; public double took; double last; final Random r = new Random(5); final int react; int roll;
         public Bot(Fighter f, List<GMob> foes, int react) { this.f = f; this.foes = foes; hp0 = f.st.hp; last = f.hp; this.react = react; }
-        public boolean over() { return f.d.deaths > 0 || foes.stream().allMatch(GMob::gone); }
-        public boolean won() { return f.d.deaths == 0; }
+        public boolean over() { return f.d.deaths > 0 || f.dead || foes.stream().allMatch(GMob::gone); }
+        public boolean won() { return f.d.deaths == 0 && !f.dead && f.hp > 0; }
+        /** 예고를 보고 걸어서 벗어나고, 늦으면 경공을 쓰고, 다치면 약을 세 번까지 먹는다. */
+        /** 첫 타가 닿는 거리. 앞으로 나가는 무공은 나가는 만큼 더 닿는다. */
+        static double reach(Skill k) { if (k.hits.isEmpty()) return 99; Skill.Hit h = k.hits.getFirst(); return h.range() + Math.min(2.5, k.push * 1.8) - .3; }
+        static int last(Skill k) { return k.hits.isEmpty() ? 4 : k.hits.getLast().at(); }
+        int pill = 3, pillT; int threat(Vec3 q) { int t = 99; for (GMob x : foes) if (!x.gone()) t = Math.min(t, x.threat(q)); return t; }
+        void go(double x, double z, float yaw) { var b = f.p.getBoundingBox(); double gx = x - f.p.getX(), gz = z - f.p.getZ(); if (!f.p.level().noCollision(f.p, b.move(gx, .05, 0))) x = f.p.getX(); if (!f.p.level().noCollision(f.p, b.move(0, .05, gz))) z = f.p.getZ(); f.p.snapTo(x, f.p.getY(), z, yaw, 0); }
         public void tick() {
-            t++; if (f.hp < last) took += last - f.hp; last = f.hp; GMob m = null; double bd = 1e9; for (GMob x : foes) if (!x.gone()) { double d = x.distanceTo(f.p); if (d < bd) { bd = d; m = x; } } if (m == null || f.down()) return;
-            double want = f.d.sect == Sect.HYEONEUM ? 8 : 1.9 + m.getBbWidth() / 2; Vec3 d = f.p.position().subtract(m.position()); double n = Math.max(.01, Math.hypot(d.x, d.z)); float yaw = Combat.yawTo(f.p.position(), m.position());
-            boolean danger = false; for (GMob x : foes) if (!x.gone() && x.current() != null && x.distanceTo(f.p) < 9 && x.windLeft() >= 0 && x.windLeft() < react) danger = true; if (roll > 0) roll--;
-            if (danger && roll == 0) { roll = 12; if (f.d.sect == Sect.HEUKCHEOL && f.cd[2] == 0 && f.cast == null) f.use(2, yaw, 0); else if (f.charges > 0) f.dash(yaw + 90); }
-            double step = f.stun > 0 ? 0 : f.slow > 0 ? .13 : .26, gap = n - want; if (Math.abs(gap) > .3 && f.cast == null) { double k = Math.clamp(-gap, -step, step); Vec3 v = f.p.position().add(d.x / n * k, 0, d.z / n * k); f.p.teleportTo(f.p.level(), v.x, m.getY(), v.z, Set.of(), yaw, 0, false); }
-            if (f.cast != null) return; if (n > want + 2.2) return; for (int i : new int[]{5, 4, 3, 1, 2}) { if (i == 2 && f.d.sect == Sect.HEUKCHEOL) continue; Skill k = Skills.at(f.d.sect, i, 0); if (k.level > f.d.lv || i == 5 && f.gise < 100 || i < 5 && (f.cd[i] > 0 || f.qi < k.cost)) continue; f.use(i, yaw, 5); return; } f.use(0, yaw, 5);
+            t++; if (f.hp < last) took += last - f.hp; last = f.hp; GMob m = null; double bd = 1e9; for (GMob x : foes) if (!x.gone()) { double d = x.distanceTo(f.p); if (d < bd) { bd = d; m = x; } } if (m == null || f.down()) return; if (pillT > 0) pillT--; if (pill > 0 && pillT == 0 && f.hp < f.st.hp * .4) { pill--; pillT = 60; f.heal(f.st.hp * .35, false); last = f.hp; }
+            Vec3 o = f.p.position(); double want = f.d.sect == Sect.HYEONEUM ? 8 : 1.9 + m.getBbWidth() / 2; Vec3 d = o.subtract(m.position()); double n = Math.max(.01, Math.hypot(d.x, d.z)); float yaw = Combat.yawTo(o, m.position()); if (roll > 0) roll--; int th = threat(o); double step = f.stun > 0 || f.root > 0 ? 0 : f.slow > 0 ? .14 : .27; if (m.has(GMob.TAUNT)) return;
+            if (th <= 4 && f.evade <= 0 && roll == 0 && f.stun <= 0) { if (f.d.sect == Sect.HEUKCHEOL && f.cd[2] == 0 && f.cast == null && f.qi >= 12 && f.d.lv >= 3) { roll = 4; f.use(2, yaw, 0); } else if (f.charges > 0) { roll = 4; f.dash(yaw + 90); } }
+            if (f.cast != null) { if (f.castT < 4 && f.cast.push > 0 && f.d.sect != Sect.HYEONEUM) { double near = 1.1 + m.getBbWidth() / 2, v = Math.min(f.cast.push * .75, n - near); if (v > 0) go(o.x - d.x / n * v, o.z - d.z / n * v, yaw); } return; }
+            if (th < 99) { Vec3 best = null; double bs = 1e9; for (int i = 0; i < 16; i++) for (int k = 1; k <= 3; k++) { double a = i * Math.PI / 8, r = Math.max(.3, step * th) * k / 3; Vec3 q = o.add(Math.cos(a) * r, 0, Math.sin(a) * r); if (threat(q) < 99) continue; double c = r + Math.abs(q.distanceTo(m.position()) - want) * .6; if (c < bs) { bs = c; best = q; } } if (best != null) { Vec3 v = best.subtract(o); double q = Math.max(.01, Math.hypot(v.x, v.z)), s = Math.min(step, q); go(o.x + v.x / q * s, o.z + v.z / q * s, yaw); if (th < 14) return; } }
+            else if (foes.stream().anyMatch(x -> !x.gone() && x.current() != null && !x.current().hits.isEmpty() && x.current().hits.getFirst().shape() == Skill.Shape.SHOT)) { Vec3 q = o.add(-d.z / n * step, 0, d.x / n * step); if (threat(q) > 20) go(q.x, q.z, yaw); }   // 날아오는 것은 옆걸음으로 흘린다
+            else { double gap = n - want; if (Math.abs(gap) > .3) { double k = Math.clamp(-gap, -step, step); Vec3 q = o.add(d.x / n * k, 0, d.z / n * k); if (threat(q) > 20) go(q.x, q.z, yaw); } }
+            double w = m.getBbWidth() / 2; for (int i : new int[]{5, 4, 3, 1, 2}) { if (i == 2 && f.d.sect == Sect.HEUKCHEOL) continue; Skill k = Skills.at(f.d.sect, i, 0); if (k.level > f.d.lv || n - w > reach(k) || last(k) > th - 3 && i != 5 || i == 5 && f.gise < 100 || i < 5 && (f.cd[i] > 0 || f.qi < k.cost)) continue; f.use(i, yaw, 5); return; } Skill b = Skills.at(f.d.sect, 0, f.step); if (n - w <= reach(b) && last(b) <= th - 3) f.use(0, yaw, 5);
         }
     }
 }

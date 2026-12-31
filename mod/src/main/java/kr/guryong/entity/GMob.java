@@ -72,6 +72,8 @@ public class GMob extends PathfinderMob {
         if (can.isEmpty()) return false; int q = random.nextInt(sum); for (Atk a : can) if ((q -= a.weight) < 0) { begin(a); return true; } return false;
     }
     public Atk current() { return atk; } public int windLeft() { return atk == null ? -1 : wind() - atkT; }
+    /** 이 자리에 서 있으면 몇 틱 뒤에 맞는지. 안전하면 99. */
+    public int threat(Vec3 q) { if (atk == null || spots == null || atkT < 6) return 99; int best = 99; for (int i = 0; i < spots.length; i++) { Hit h = atk.hits.get(i); int t = wind() + h.at() - atkT; if (t < 0 || t >= best || h.shape() == Shape.SHOT) continue; if (Combat.inside(spots[i], lockYaw, h, getBbWidth() / 2, atk.e("ring") > 0, q, .5)) best = t; } return best; }
     /** 공격 시작: 방향을 정하고 바닥에 예고를 그린다. */
     void begin(Atk a) {
         if (a.e("blink") > 0) blink(); atk = a; atkT = 0; chargeHit.clear(); cds.put(a.id, (int) (a.cd * (phase == 3 ? .8 : 1))); getNavigation().stop(); Vec3 tp = target.position(); lockPos = position(); lockYaw = Combat.yawTo(position(), tp); setYRot(lockYaw); yBodyRot = yHeadRot = lockYaw; int wind = wind();

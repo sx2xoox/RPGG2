@@ -11,7 +11,8 @@
     ],
     "main": [
       "kr.guryong.test.Bird",
-      "kr.guryong.game.Audit"
+      "kr.guryong.game.Audit",
+      "kr.guryong.game.Arena"
     ]
   },
   "depends": {

@@ -53,11 +53,11 @@ public final class Foes {
         land("DEULPAN");
         d("gungsu", "도적 궁수", "man").stat(.75, .95, .8, .26, 16).drop("daenamu", .4, 1, 2).a(shot("arrow", "shoot", 20, 1, 0, 1).at(4, 18, 2.4)).a(cut("strike", 9, 2.6, 80, .5).at(0, 2.6, 4));
         d("deulneukdae", "들판 늑대", "beast").stat(.85, 1, .8, .34, 18).size(1, 1.3).pack(3).a(cut("bite", 9, 2.8, 70, .85)).a(rush("pounce", 16, 7, 1.15, 1.2));
-        d("galdaesalmusa", "갈대 살무사", "snake").stat(.7, .95, .7, .27, 14).size(.9, .6).a(stab("bite", 11, 4, .8).eff("venom", .14)).a(shot("spit", "spit", 20, 1, 0, .6).eff("venom", .12).eff("keep", 0).at(5, 13, 5));
+        d("galdaesalmusa", "갈대 살무사", "snake").stat(.7, .95, .7, .27, 14).size(.9, .6).a(stab("bite", 11, 4, .8).eff("venom", .14)).a(shot("spit", "spit", 20, 1, 0, .6).eff("venom", .12).eff("keep", 0).at(3.6, 13, 5).w(24));
         d("barammae", "바람 매", "small").stat(.7, 1, .7, .36, 14).size(1, 1.5).fly().a(rush("swoop", 14, 10, 1.2, 1.8).at(4, 12, 4)).a(cut("bite", 10, 2.7, 80, .7));
         d("metdwaeji", "누런 멧돼지", "beast").stat(1.4, 1.1, 1.1, .28, 36).size(1.1, 1.3).a(rush("pounce", 20, 9, 1.35, 1.6)).a(cut("claw", 12, 3, 90, .8));
         d("dobusu", "떠돌이 도부수", "man").stat(1.3, 1.25, 1, .22, 32).a(slam("overhead", 24, 3.8, 1.5)).a(cut("slash", 17, 3.9, 140, 1.1));
-        d("majeok", "마적 기수", "man").elite().stat(1.1, 1.1, 1, .36, 40).size(1.3, 2.7).drop("gajuk", .6, 1, 3).a(rush("pounce", 18, 13, 1.4, 2.1)).a(cut("slash", 13, 4, 140, .9)).a(shot("arrow", "shoot", 20, 2, 7, .7).eff("keep", 0).at(7, 18, 6));
+        d("majeok", "마적 기수", "man").elite().stat(1.1, 1.1, 1, .36, 40).size(1.3, 2.7).drop("gajuk", .6, 1, 3).a(rush("pounce", 18, 13, 1.4, 2.1)).a(cut("slash", 13, 4, 140, .9)).a(shot("arrow", "shoot", 20, 2, 7, .7).eff("keep", 0).at(5, 18, 6).w(24));
         d("galdaedokkaebi", "갈대 도깨비", "wood").elite().stat(1, 1.05, .9, .26, 32).a(cut("strike", 12, 3.4, 110, .9)).a(rain("cast", 24, 4, 2.4, .8).eff("slow", 1.6)).a(jump("leap", 16, 9, 2.8, 1.2));
 
         land("JUKRIM");
@@ -103,8 +103,8 @@ public final class Foes {
         land("NAKAN");
         d("heukgeon", "흑건무사", "man").stat(1.1, 1.15, 1.1, .3, 28).drop("eunpyeon", .16, 1, 1).drop("cheolsim", .06, 1, 1).a(k("combo", "slash", 10, 34).hit(0, ARC, 3.3, 110, .7, .2).hit(9, ARC, 3.3, 120, .7, .2).hit(18, LINE, 4.6, 1.6, 1, .6).at(0, 3.2, 3)).a(rush("thrust", 16, 7, 1.3, 1.2));
         d("seongmunmangnani", "성문 망나니", "man").stat(1.45, 1.3, 1, .22, 38).size(1, 2.3).a(k("behead", "overhead", 26, 42).hit(0, LINE, 4.8, 2, 1.8, .5).at(0, 4.4, 3.6)).a(cut("slash", 17, 4.2, 160, 1));
-        d("bisukkun", "뒷골목 비수꾼", "man").stat(.75, 1.05, .7, .35, 16).a(cut("dual", 8, 2.7, 90, .7).eff("venom", .16)).a(spread("knife", "throw", 14, 3, 14, .5).at(4, 12, 5)).a(rush("dash", 12, 6, 1, 1.4));
-        d("yasun", "야간 파수병", "man").stat(1.1, 1.05, 1.2, .26, 28).a(stab("thrust", 14, 5.2, 1)).a(cut("slash2", 15, 4.4, 160, .85)).a(cast("whistle", "cast", 22, 34).at(5, 18, 26).summon("heukgeon", 1).say("순라다! 이쪽이다!"));
+        d("bisukkun", "뒷골목 비수꾼", "man").stat(.75, 1.05, .7, .35, 16).a(cut("dual", 8, 2.7, 90, .7).eff("venom", .16)).a(spread("knife", "throw", 14, 3, 14, .5).at(3.4, 12, 5).w(24)).a(rush("dash", 12, 6, 1, 1.4));
+        d("yasun", "야간 파수병", "man").stat(1.1, 1.05, 1.2, .26, 28).a(stab("thrust", 14, 5.2, 1)).a(cut("slash2", 15, 4.4, 160, .85)).a(cast("whistle", "cast", 22, 34).at(3, 18, 26).w(24).summon("heukgeon", 1).say("순라다! 이쪽이다!"));
         d("sulgaek", "떠돌이 술객", "man").stat(.8, 1.15, .7, .24, 18).drop("jongi", .5, 1, 2).a(shot("fire", "cast", 20, 1, 0, 1).wide(1.2).eff("burn", .16)).a(rain("talk", 24, 3, 2.3, .75).eff("burn", .12)).a(rush("hop", 9, 2.5, .4, -1.2).at(0, 3, 7));
         d("heukuigungsu", "고용 흑의 궁수", "man").stat(.8, 1, .8, .28, 18).a(shot("arrow", "shoot", 18, 3, 6, .5).at(4, 18, 3.4)).a(spread("arrow", "shoot", 24, 5, 11, .6).at(3, 14, 7)).a(cut("strike", 9, 2.6, 80, .5).at(0, 2.6, 4));
         d("gyeongbidaejang", "철퇴 경비대장", "man").elite().stat(1.6, 1.2, 1.7, .22, 90).size(1.1, 2.5).drop("cheolsim", .3, 1, 1).a(slam("overhead", 22, 4.4, 1.4)).a(k("whirl", "spin", 20, 48).many(0, 8, 3, CIRCLE, 4.4, 0, .7, .5).at(0, 4.4, 7)).a(cast("wall", "talk", 14, 50).at(0, 8, 12).eff("guard", 2.4).say("성문은 못 지나간다."));
