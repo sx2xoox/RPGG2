@@ -24,8 +24,7 @@ public final class Ink {
     static void paper(float x, float y, float w, float h) { nine("ui/soft", x - 9, y - 6, w + 18, h + 20, 22, 0x90000000); nine("ui/paper", x, y, w, h, 16, -1); int n = 512; part("ui/fiber", x + 6, y + 6, w - 12, h - 12, 0, 0, (int) Math.min(n, (w - 12) * 1.2f), (int) Math.min(n, (h - 12) * 1.2f), n, n, 0x66FFFFFF); }
     static void ink(float x, float y, float w, float h, float a) { nine("ui/ink_soft", x, y, w, h, 12, al(-1, a)); }
 
-    public static String pre = ""; public static void pre(String p) { pre = p; F.clear(); }
-    static Font font() { return Minecraft.getInstance().font; } static Component c(String f, String s) { return Component.literal(s).withStyle(F.computeIfAbsent(f, k -> Style.EMPTY.withFont(new FontDescription.Resource(Guryong.id(pre + k))))); }
+    static Font font() { return Minecraft.getInstance().font; } static Component c(String f, String s) { return Component.literal(s).withStyle(F.computeIfAbsent(f, k -> Style.EMPTY.withFont(new FontDescription.Resource(Guryong.id(k))))); }
     static float w(String f, String s) { return font().width(c(f, s)); }
     static void raw(FormattedCharSequence s, float x, float y, int col) { if ((col >>> 24) < 4) return; g.pose().pushMatrix(); g.pose().translate(x, y); g.text(font(), s, 0, 0, col, false); g.pose().popMatrix(); }
     static float text(String f, String s, float x, float y, int col) { raw(c(f, s).getVisualOrderText(), x, y, col); return w(f, s); }

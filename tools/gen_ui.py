@@ -214,11 +214,14 @@ def fonts():
     from fontTools import subset; from fontTools.ttLib import TTFont
     st=open(R+'/../mod/src/main/resources/guryong/story.json').read(); ks=''.join(bytes((a,b)).decode('euc-kr',errors='ignore') for a in range(0xb0,0xc9) for b in range(0xa1,0xff)); ex=''.join(map(chr,range(32,127)))+'·…“”‘’×→←↑↓▲▼◆◇○●—–~％℃、。「」『』'+ks+st+''.join(open(os.path.join(d,f)).read() for d,_,fs in os.walk(R+'/../mod/src') for f in fs if f.endswith('.java'))
     os.makedirs(A+'font',exist_ok=True); cr=[]
-    for src,name in(('gowunbatang_GowunBatang-Regular','batang'),('gowunbatang_GowunBatang-Bold','batang_bold'),('nanumbrushscript_NanumBrushScript-Regular','brush')):
-        o=subset.Options(); o.layout_features=[]; o.name_IDs=['*']; o.hinting=False; f=subset.load_font(f'{R}/fonts/{src}.ttf',o); s=subset.Subsetter(o); s.populate(text=ex); s.subset(f); subset.save_font(f,A+'font/'+name+'.ttf',o); cr.append(str(f['name'].getDebugName(0)))
-    for k,file,size,sh in(('body','batang',10,1.0),('bold','batang_bold',10,1.0),('small','batang',8,.4),('head','batang_bold',15,2.2),('brush','brush',22,5),('huge','brush',40,12)):
+    # 함렛(Hahmlet): 붓끝이 살아 있는 명조. 본문은 사람 이름까지 나오도록 한글 전체를, 나머지는 쓰는 글자만 담는다.
+    from fontTools.varLib import instancer; src=os.path.join(os.path.dirname(os.path.abspath(__file__)),'fonts/Hahmlet.ttf'); every=ex+''.join(map(chr,range(0xAC00,0xD7A4)))
+    for name,w,text in(('medium',500,every),('bold',700,every),('title',900,ex)):
+        o=subset.Options(); o.layout_features=[]; o.name_IDs=['*']; o.hinting=False; f=instancer.instantiateVariableFont(TTFont(src),{'wght':w}); s=subset.Subsetter(o); s.populate(text=text); s.subset(f); f.save(A+'font/'+name+'.ttf'); have=set(f.getBestCmap()); cr=f['name'].getDebugName(0)
+    print('글꼴에 없는 글자',''.join(sorted({c for c in st if ord(c)>126 and ord(c) not in have})))
+    for k,file,size,sh in(('body','medium',10,1.0),('bold','bold',10,1.0),('small','medium',8,.4),('head','bold',15,2.2),('brush','title',19,9),('huge','title',34,18)):
         json.dump({'providers':[{'type':'space','advances':{' ':size*.32}},{'type':'ttf','file':f'guryong:{file}.ttf','size':size,'oversample':4,'shift':[0,sh]},{'type':'reference','id':'minecraft:include/unifont'}]},open(A+f'font/{k}.json','w'),ensure_ascii=False)
-    ofl=open(R+'/fonts/nanummyeongjo_OFL.txt').read(); i=ofl.index('This Font Software is licensed'); open(A+'font/ofl.txt','w').write('\n'.join(cr)+'\n\n'+ofl[i:]); print(cr)
+    ofl=open(A+'font/ofl.txt').read(); i=ofl.index('This Font Software is licensed'); open(A+'font/ofl.txt','w').write(cr+'\n\n'+ofl[i:])
 if __name__=='__main__':
     w=sys.argv[1:] or['ui','skills','items','fonts']
     if 'ui' in w: ui(); g=glyphs(); [seal(k,v) for k,v in SEAL.items() if set(v)<=g or print('글자 없음',k,set(v)-g)]
