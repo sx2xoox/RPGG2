@@ -1,0 +1,1 @@
+{"providers": [{"type": "space", "advances": {" ": 7.04}}, {"type": "ttf", "file": "guryong:brush.ttf", "size": 22, "oversample": 4, "shift": [0, 5]}, {"type": "reference", "id": "minecraft:include/unifont"}]}

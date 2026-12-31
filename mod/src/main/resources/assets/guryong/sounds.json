@@ -1,0 +1,289 @@
+{
+"swing": {
+"sounds": [
+"guryong:swing"
+]
+},
+"swing2": {
+"sounds": [
+"guryong:swing2"
+]
+},
+"swing_heavy": {
+"sounds": [
+"guryong:swing_heavy"
+]
+},
+"swing_fast": {
+"sounds": [
+"guryong:swing_fast"
+]
+},
+"fist": {
+"sounds": [
+"guryong:fist"
+]
+},
+"hit": {
+"sounds": [
+"guryong:hit"
+]
+},
+"hit_blade": {
+"sounds": [
+"guryong:hit_blade"
+]
+},
+"hit_heavy": {
+"sounds": [
+"guryong:hit_heavy"
+]
+},
+"hit_crit": {
+"sounds": [
+"guryong:hit_crit"
+]
+},
+"block": {
+"sounds": [
+"guryong:block"
+]
+},
+"parry": {
+"sounds": [
+"guryong:parry"
+]
+},
+"dash": {
+"sounds": [
+"guryong:dash"
+]
+},
+"airjump": {
+"sounds": [
+"guryong:airjump"
+]
+},
+"evade": {
+"sounds": [
+"guryong:evade"
+]
+},
+"boom": {
+"sounds": [
+"guryong:boom"
+]
+},
+"fire": {
+"sounds": [
+"guryong:fire"
+]
+},
+"lotus": {
+"sounds": [
+"guryong:lotus"
+]
+},
+"heal": {
+"sounds": [
+"guryong:heal"
+]
+},
+"smoke": {
+"sounds": [
+"guryong:smoke"
+]
+},
+"pluck1": {
+"sounds": [
+"guryong:pluck1"
+]
+},
+"pluck2": {
+"sounds": [
+"guryong:pluck2"
+]
+},
+"pluck3": {
+"sounds": [
+"guryong:pluck3"
+]
+},
+"pluck4": {
+"sounds": [
+"guryong:pluck4"
+]
+},
+"strum": {
+"sounds": [
+"guryong:strum"
+]
+},
+"warn": {
+"sounds": [
+"guryong:warn"
+]
+},
+"break": {
+"sounds": [
+"guryong:break"
+]
+},
+"hurt": {
+"sounds": [
+"guryong:hurt"
+]
+},
+"down": {
+"sounds": [
+"guryong:down"
+]
+},
+"gather": {
+"sounds": [
+"guryong:gather"
+]
+},
+"mine": {
+"sounds": [
+"guryong:mine"
+]
+},
+"cast_line": {
+"sounds": [
+"guryong:cast_line"
+]
+},
+"bite": {
+"sounds": [
+"guryong:bite"
+]
+},
+"eat": {
+"sounds": [
+"guryong:eat"
+]
+},
+"loot": {
+"sounds": [
+"guryong:loot"
+]
+},
+"loot_rare": {
+"sounds": [
+"guryong:loot_rare"
+]
+},
+"coin": {
+"sounds": [
+"guryong:coin"
+]
+},
+"forge": {
+"sounds": [
+"guryong:forge"
+]
+},
+"click": {
+"sounds": [
+"guryong:click"
+]
+},
+"page": {
+"sounds": [
+"guryong:page"
+]
+},
+"open": {
+"sounds": [
+"guryong:open"
+]
+},
+"levelup": {
+"sounds": [
+"guryong:levelup"
+]
+},
+"quest": {
+"sounds": [
+"guryong:quest"
+]
+},
+"region": {
+"sounds": [
+"guryong:region"
+]
+},
+"beast": {
+"sounds": [
+"guryong:beast"
+]
+},
+"beast_small": {
+"sounds": [
+"guryong:beast_small"
+]
+},
+"ghost": {
+"sounds": [
+"guryong:ghost"
+]
+},
+"bug": {
+"sounds": [
+"guryong:bug"
+]
+},
+"stone": {
+"sounds": [
+"guryong:stone"
+]
+},
+"wet": {
+"sounds": [
+"guryong:wet"
+]
+},
+"man": {
+"sounds": [
+"guryong:man"
+]
+},
+"roar": {
+"sounds": [
+"guryong:roar"
+]
+},
+"music.field": {
+"sounds": [
+{
+"name": "guryong:music/field",
+"stream": true
+}
+]
+},
+"music.town": {
+"sounds": [
+{
+"name": "guryong:music/town",
+"stream": true
+}
+]
+},
+"music.danger": {
+"sounds": [
+{
+"name": "guryong:music/danger",
+"stream": true
+}
+]
+},
+"music.boss": {
+"sounds": [
+{
+"name": "guryong:music/boss",
+"stream": true
+}
+]
+}
+}

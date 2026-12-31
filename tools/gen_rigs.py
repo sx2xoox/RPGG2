@@ -176,7 +176,7 @@ def serpent(name,c,c2,belly,scale=1.0,n=13,w=20,head=None,mane=None):
     for i in up:
         if i<n: r.bones[f's{i}']['rot']=(0,0,0)
     # 자세는 동작으로: 앞쪽을 세운다. s0이 뿌리라 뒤쪽 마디를 내려 준다
-    lift=w*1.9; base=dict(root=(0,0,0,0,lift,0),s0=(0,0,0),s1=(38,0,0),s2=(34,0,0),s3=(0,0,0),s4=(-34,0,0),s5=(-38,0,0),head=(0,0,0))
+    lift=35.2; base=dict(root=(0,0,0,0,lift,0),s0=(0,0,0),s1=(38,0,0),s2=(34,0,0),s3=(0,0,0),s4=(-34,0,0),s5=(-38,0,0),head=(0,0,0))
     def P(t,amp=0,ph=0,**o):
         d={}
         for i in range(n):
@@ -188,7 +188,7 @@ def serpent(name,c,c2,belly,scale=1.0,n=13,w=20,head=None,mane=None):
     def mk(loop,ln,*ps):
         b={}
         for t,d in ps:
-            for k,v in d.items(): b.setdefault(k,[]).append([t]+[round(x,2) for x in v])
+            for k,v in d.items(): b.setdefault(k,[]).append([t]+[round(-x if j==0 and k in('s1','s2','s4','s5') else x,2) for j,x in enumerate(v)])   # 목 마디는 아래로 꺾여 몸통이 땅에 닿는다
         return dict(loop=loop,len=ln,b=b)
     tau=math.tau
     r.anims=dict(idle=mk(1,60,*[P(60*i/8,0,tau*i/8) for i in range(9)]),walk=mk(1,26,*[P(26*i/8,.6,-tau*i/8) for i in range(9)]),

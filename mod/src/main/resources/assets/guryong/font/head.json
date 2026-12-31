@@ -1,0 +1,1 @@
+{"providers": [{"type": "space", "advances": {" ": 4.8}}, {"type": "ttf", "file": "guryong:batang_bold.ttf", "size": 15, "oversample": 4, "shift": [0, 2.2]}, {"type": "reference", "id": "minecraft:include/unifont"}]}
