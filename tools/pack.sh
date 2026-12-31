@@ -13,6 +13,6 @@ printf '{"server":"%s","memory":4,"feed":"%s"}\n' "$SERVER" "$FEED" > $P/launche
  go vet ./... && go test ./...
  GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H=windowsgui" -o ../$D/구룡강호.exe .
  for t in darwin/arm64 linux/amd64; do GOOS=${t%/*} GOARCH=${t#*/} CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "../$D/guryong-${t%/*}" .; done)
-S=$D/구룡강호-서버; mkdir -p "$S/mods"; cp server/* "$S/"; cp $P/*.jar "$S/mods/"
-(cd $D && python3 -m zipfile -c 구룡강호-서버.zip 구룡강호-서버)
+S=$D/guryong-server; mkdir -p "$S/mods"; cp server/* "$S/"; cp $P/*.jar "$S/mods/"
+(cd $D && python3 -m zipfile -c guryong-server.zip guryong-server)
 ls -la $D
