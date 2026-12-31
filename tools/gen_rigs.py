@@ -1,6 +1,7 @@
 """몬스터·우두머리·사람 골격, 텍스처, 동작."""
 import sys, shutil
 from rig import *
+from moves import PLAY
 for d in ('textures/entity','rigs'): shutil.rmtree(os.path.join(ASSETS,d),ignore_errors=True)
 SKIN='#d9ab84'; RIGS={}
 # ───────── 사람 동작. 값: [시각, x,y,z(도), 이동x,y,z]. 공격은 0~1 준비, 1~2 휘두름.
@@ -50,7 +51,7 @@ def face(skin,brow='#2a1f18',eye='#2b211b',age=0,beard=None,scar=False,mask=None
             for x in range(3,w-3):
                 for y in range(12,h):
                     if y==12 and w//2-2<=x<w//2+2: continue
-                    if (x+y)%5 or y>12: m(x,y,mul(beard,.85+.3*((x*7+y*3)%5)/5))
+                    m(x,y,ramp(beard)[1 if x in(3,w-4) or y==h-1 else (2,3,2,1)[x%4]])
             for x in range(4,w-4): m(x,11,beard)
         if scar:
             for k in range(6): m(w-6+k//3,4+k,'#a8604e')
@@ -68,7 +69,7 @@ def lapel(trim,under='#e8ddc6',sash=None):
                 if 0<=x<w: im.putpixel((x,y),hx(under))
         if sash:
             for y in range(h-5,h):
-                for x in range(w): im.putpixel((x,y),mul(sash,.9+.2*((x+y)%3==0)))
+                for x in range(w): im.putpixel((x,y),ramp(sash)[3 if y==h-5 else 0 if y==h-1 else 2])
             d.rectangle((w//2-2,h-6,w//2+2,h-1),fill=mul(sash,1.18))
     return f
 def human(name,skin=SKIN,robe='#6d7f86',trim='#2f3a40',sash='#8e2f23',pants='#4a4038',hair='#231c18',style='topknot',hat=None,age=0,beard=None,weapon=None,scale=1.0,skirt=14,belly=0,apron=None,wide=3,scar=False,mask=None,eyes='open',blush=False,cape=None,shoulder=None,glow=None,long_beard=0,back=None,under='#e8ddc6',anims=HUM,extra=None,female=False,slim=0):

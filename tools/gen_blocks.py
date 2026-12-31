@@ -43,143 +43,164 @@ def cube(id,ko,tex=None,top=None,bottom=None,**k):
     else: m={'parent':'minecraft:block/cube_all','textures':{'all':T(t)}}
     wj('models/block/'+id,m); wj('blockstates/'+id,{'variants':{'':{'model':f'{NS}:block/{id}'}}}); item(id); reg(id,k.pop('type','cube'),ko,**k)
 
-# ───────── 텍스처
-def planks(name,base,n=4,seed=1,amt=.1,vert=False):
-    t=Tex(16,16,base,seed); s=16//n
+# ───────── 텍스처: 덩어리마다 네 단계 명암만 쓴다
+def planks(name,base,n=4,seed=1,vert=False):
+    """널판. 판마다 위는 밝고 아래는 그늘. 결은 짧은 줄 몇 개, 이음새 옆에 못 하나."""
+    t=Tex(16,16,base,seed); s=16//n; R=ramp(base,.8)
+    P=(lambda x,y,c:t.wput(y,x,c)) if vert else (lambda x,y,c:t.wput(x,y,c))
     for i in range(n):
-        f=1+t.r.uniform(-.1,.1)
+        y0=i*s; j=(seed*3+i*7)%16
         for a in range(16):
-            for b in range(s):
-                x,y=(i*s+b,a) if vert else (a,i*s+b); t.p[x,y]=mul(base,f*(.72 if b==s-1 else 1.08 if b==0 else 1))
-        j=t.r.randrange(2,14)
-        for b in range(s-1):
-            x,y=(i*s+b,j) if vert else (j,i*s+b); t.p[x,y]=mul(t.p[x,y],.72)
-    t.grain(amt*.6,vert).noise(.04).save('block/'+name)
-planks('maru','#8a5f3c',4,1); planks('maru_old','#6d5a47',4,2,.2); planks('panja','#5d3b26',4,3,vert=True); planks('panja_red','#7a3326',4,4,vert=True); planks('seokkarae','#6b4429',2,5)
-def giwa(name,c,moss=0,seed=0):
-    t=Tex(16,16,c,seed)
+            for b in range(s): P(a,y0+b,R[0] if b==s-1 else R[3] if b==0 else R[2])
+        if s>=4:
+            for g in range(1,s-1):
+                if (g+i)%2 or s==4 and g==2:
+                    x0=(j+3+g*5)%16; L=4+(g+i+seed)%3
+                    for a in range(L): P(x0+a,y0+g,R[1])
+        if n>1:
+            for b in range(s-1): P(j,y0+b,R[0]); P(j+1,y0+b,R[3])
+            P(j+2,y0+max(1,s//2),R[0])
+    t.save('block/'+name)
+planks('maru','#8a5f3c',4,1); planks('maru_old','#6d5a47',4,2); planks('panja','#5d3b26',4,3,vert=True); planks('panja_red','#7a3326',4,4,vert=True); planks('seokkarae','#6b4429',2,5)
+MOSS=ramp('#6b7c40',.8)
+def moss(t,n,seed):
+    """이끼: 구석에 붙은 덩어리. 위쪽 가장자리만 밝다."""
+    r=random.Random(seed); A=(['.ab..','aabba','.bbbb','..cc.'],['.aa.','abba','bbbc','.cc.'],['aab.....','bbbbaa..','.ccbbba.','....ccc.'])
+    for k in range(n): t.art((k*7+r.randrange(4))%16,(k*5+r.randrange(4))%16,A[k%3],{'a':MOSS[3],'b':MOSS[2],'c':MOSS[1]},flip=k%2)
+def giwa(name,c,m=0,seed=0):
+    R=ramp(c); t=Tex(16,16,c,seed); col=[0,1,2,3,3,2,1,0]     # 둥근 수키와 두 골
     for y in range(16):
         for x in range(16):
-            f=.80+.10*math.cos((x%8-4)/8*math.pi*2)
-            if y%8==0: f*=1.32
-            if y%8==7: f*=.68
-            t.p[x,y]=mul(c,f)
-    t.noise(.06)
-    for _ in range(moss):
-        x,y=t.r.randrange(16),t.r.randrange(16)
-        for dx,dy in ((0,0),(1,0),(0,1),(t.r.choice((-1,1)),1)): t.put((x+dx)%16,(y+dy)%16,mix('#5a6a3a','#76813f',t.r.random()))
-    t.save('block/'+name)
-    e=Tex(16,16,mul(c,.9),seed+1)   # 수막새(처마 끝 둥근 기와)
-    e.d.ellipse((0,0,15,15),fill=mul(c,1.25)); e.d.ellipse((2,2,13,13),fill=mul(c,.7)); e.d.ellipse((6,6,9,9),fill=mul(c,1.4))
+            k=col[x%8]; q=y%8
+            if q==0: k=min(3,k+1)
+            elif q==7: k=0
+            elif q==6: k=max(0,k-1)
+            t.p[x,y]=R[k]
+    moss(t,m,seed); t.save('block/'+name)
+    e=Tex(16,16,R[1],seed+1)   # 수막새(처마 끝 둥근 기와): 연꽃 여덟 잎
+    e.d.ellipse((0,0,15,15),fill=R[3]); e.d.ellipse((1,1,15,15),fill=R[2]); e.d.ellipse((2,2,13,13),fill=R[0])
     for k in range(8):
-        a=k*math.pi/4; e.put(int(8+4*math.cos(a)),int(8+4*math.sin(a)),mul(c,1.35))
-    e.p=e.im.load(); e.save('block/'+name+'_mak')
-giwa('giwa','#4b5058'); giwa('giwa_moss','#4a4e4c',9,5); giwa('cheonggiwa','#2f6d68',0,9)
-t=Tex(16,16,'#a88a4e',3)
-for x in range(16):
-    for y in range(16): t.p[x,y]=mix('#8b6d38','#c4a563',t.r.random()) if t.r.random()<.75 else hx('#6f5429')
-t.grain(.14,True)
-for x in range(16): t.p[x,15]=mul(t.p[x,15],.7)
-t.save('block/choga'); t.save('block/choga_mak')
-def pillar(name,c,s=1):
-    t=Tex(16,16,c,s)
+        a=k*math.pi/4; x,y=7.5+4*math.cos(a),7.5+4*math.sin(a); e.d.rectangle((round(x-.5),round(y-.5),round(x+.4),round(y+.4)),fill=R[2])
+    e.d.rectangle((6,6,9,9),fill=R[3]); e.d.rectangle((7,7,9,9),fill=R[2]); e.save('block/'+name+'_mak')
+giwa('giwa','#4b5058'); giwa('giwa_moss','#4a4e4c',3,5); giwa('cheonggiwa','#2f6d68',0,9)
+def thatch(name,c,end=False):
+    """이엉: 볏짚 다발을 두 켜로 겹친다. 켜 끝은 톱니처럼 들쭉날쭉."""
+    R=ramp(c,.9); t=Tex(16,16,c); st=[2,2,3,2,1,2,3,3,2,1,2,2,3,2,2,1]
     for x in range(16):
-        for y in range(16): t.p[x,y]=mul(c,.82+.3*math.sin((x+.5)/16*math.pi))
-    t.grain(.07,True).noise(.03).save('block/'+name)
-pillar('gidung_red','#8e2f23'); pillar('gidung_brown','#5b3a26',2); pillar('gidung_old','#6e6052',3)
+        for y in range(16):
+            L=y//8; q=y%8; k=st[(x+L*5)%16]; cut=7-((x+L*3)%4==1)-((x+L)%3==0)
+            t.p[x,y]=R[0] if q>=cut else R[3] if q==0 and k>=2 else R[k]
+        if end: t.p[x,15]=R[0]
+    if end: t.rect(0,4,16,1,R[0]); t.rect(0,3,16,1,R[3])     # 처마 끝 새끼줄
+    t.save('block/'+name)
+thatch('choga','#b2935a'); thatch('choga_mak','#a5874f',True)
+def pillar(name,c,old=False):
+    R=ramp(c); t=Tex(16,16,c); col=[0,1,1,2,2,3,3,2,2,2,2,1,1,1,0,0]
+    for x in range(16):
+        for y in range(16): t.p[x,y]=R[col[x]]
+    for x,y,h in ((9,2,6),(4,9,5)) if old else (): t.rect(x,y,1,h,R[0])
+    t.save('block/'+name)
+pillar('gidung_red','#8e2f23'); pillar('gidung_brown','#5b3a26'); pillar('gidung_old','#6e6052',True)
 def dancheong(name,base,g,r,y):
-    t=Tex(16,16,base,1)
+    t=Tex(16,16,base,1); G=ramp(g); B=ramp(base)
+    for yy,c in ((0,G[3]),(1,G[2]),(2,B[0]),(3,B[3]),(13,B[1]),(14,G[2]),(15,G[0])): t.rect(0,yy,16,1,c)
     for x in range(16):
-        t.put(x,0,mul(g,.7)); t.put(x,15,mul(g,.6)); t.put(x,1,g); t.put(x,14,g)
-        t.put(x,3,mul(base,1.2))
         k=x%8
         for yy in range(4,13):
             d=abs(yy-8)+abs(k-4)
             if d==4: t.put(x,yy,y)
             elif d==3: t.put(x,yy,g)
+            elif d==2: t.put(x,yy,B[0])
             elif d<=1: t.put(x,yy,r)
-    t.noise(.05).save('block/'+name)
+    t.save('block/'+name)
 dancheong('dancheong','#7d2c22','#2f7a66','#c4553a','#d9c48a'); dancheong('dancheong_old','#5d4038','#50685c','#7c5444','#948868')
 planks('bo','#4e3221',1,8)
-def stone(name,c,style,s=1,moss=0):
-    t=Tex(16,16,c,s).noise(.05)
-    if style=='ashlar':
-        for (x,y,w,h) in ((0,0,10,8),(10,0,6,8),(0,8,5,8),(5,8,11,8)): 
-            f=1+t.r.uniform(-.08,.08)
-            for j in range(y,y+h):
-                for i in range(x,x+w): t.p[i,j]=mul(t.p[i,j],f)
-            t.edge(x,y,w,h,1.14,.74)
-    if style=='slab': t.edge(0,0,16,16,1.12,.8)
-    if style=='pave':
-        for (x,y,w,h) in ((0,0,7,5),(7,0,9,7),(0,5,7,6),(7,7,5,9),(12,7,4,9),(0,11,7,5)):
-            f=1+t.r.uniform(-.13,.13)
-            for j in range(y,y+h):
-                for i in range(x,x+w): t.p[i,j]=mul(t.p[i,j],f)
-            t.edge(x,y,w,h,1.1,.72)
-    for _ in range(moss):
-        x,y=t.r.randrange(16),t.r.randrange(16)
-        for dx,dy in ((0,0),(1,0),(0,1),(1,1),(2,0)):
-            if t.r.random()<.8: t.put((x+dx)%16,(y+dy)%16,mix('#59693c','#7a8746',t.r.random()))
+def stone(name,c,style,s=1,m=0):
+    """다듬은 돌. 덩이마다 한 단계씩만 다르고, 금은 이어진 선으로 하나만 긋는다."""
+    t=Tex(16,16,c,s); R=ramp(c,.75); lay={'ashlar':((0,0,10,8,2),(10,0,6,8,2),(0,8,5,8,2),(5,8,11,8,2)),'slab':((0,0,16,16,2),),'pave':((0,0,7,5,2),(7,0,9,7,2),(0,5,7,6,1),(7,7,5,9,2),(12,7,4,9,1),(0,11,7,5,2))}[style]
+    for x,y,w,h,b in lay: t.block(x,y,w,h,R,b)
+    crack=((3,2),(4,3),(4,4),(5,5)) if style=='ashlar' else ((10,3),(11,4),(11,5),(12,6),(12,7)) if style=='slab' else ()
+    for x,y in crack: t.put(x,y,R[1])
+    moss(t,m,s); t.save('block/'+name)
+stone('gidan','#a9a49a','ashlar'); stone('gidan_moss','#918f84','ashlar',2,3); stone('panseok','#b1aca1','slab',3); stone('panseok_moss','#97958a','slab',4,3); stone('bakseok','#9b958b','pave',5); stone('bakseok_moss','#86857b','pave',6,3)
+def plaster(name,c,crack=False,straw=False):
+    R=ramp(c,.35); t=Tex(16,16,c)
+    for x,y,w in ((2,3,5),(10,6,4),(5,11,5),(12,13,3)): t.rect(x,y,w,1,R[3])       # 흙손 자국
+    if straw:
+        for x,y in ((4,6),(11,2),(9,14)): t.rect(x,y,3,1,R[0])
+    if crack:
+        q=ramp(c,.8)
+        for x,y in ((11,0),(11,1),(10,2),(10,3),(9,4),(9,5),(9,6),(8,7),(10,6),(11,7)): t.put(x,y,q[1])
+        t.art(0,12,['aaaa.','aaaaa','aaaaa','aaa..'],{'a':q[1]})
     t.save('block/'+name)
-stone('gidan','#a9a49a','ashlar'); stone('gidan_moss','#918f84','ashlar',2,8); stone('panseok','#b1aca1','slab',3); stone('panseok_moss','#97958a','slab',4,7); stone('bakseok','#9b958b','pave',5); stone('bakseok_moss','#86857b','pave',6,8)
-def plaster(name,c,s,crack=0):
-    t=Tex(16,16,c,s).noise(.025)
-    for _ in range(crack):
-        x,y=t.r.randrange(16),t.r.randrange(8)
-        for k in range(7): t.put(x%16,y+k,mul(c,.72)); x+=t.r.choice((-1,0,1))
-    t.save('block/'+name)
-plaster('hoe','#e6ddc9',1); plaster('hoe_old','#c4b9a2',2,3); plaster('hwangto','#b98d5c',3)
-t=Tex(16,16,'#e9dfc6',4).noise(.02)      # 창호지
-t.save('block/hanji'); 
-t=Tex(16,16,'#f3d69a',5)
-for x in range(16):
-    for y in range(16): t.p[x,y]=mix('#fbe7b4','#e8b965',min(1,math.hypot(x-7.5,y-8)/11))
-t.noise(.02).save('block/hanji_lit')
+plaster('hoe','#e6ddc9'); plaster('hoe_old','#c4b9a2',True); plaster('hwangto','#b98d5c',straw=True)
+R=ramp('#e9dfc6',.3); t=Tex(16,16,'#e9dfc6')      # 창호지: 닥 섬유 몇 올
+for x,y,w in ((3,4,3),(10,9,4),(5,13,2)): t.rect(x,y,w,1,R[1])
+t.save('block/hanji')
+t=Tex(16,16,'#e8b965')
+for q,c in ((7.9,'#efc674'),(5.6,'#f5d68e'),(3.4,'#fbe7b4')):
+    for x in range(16):
+        for y in range(16):
+            if math.hypot(x-7.5,y-7.5)<q: t.p[x,y]=hx(c)
+t.save('block/hanji_lit')
 planks('sal','#5a3a26',1,11)
 def silk(name,c,trim):
-    t=Tex(16,16,c,1)
-    for x in range(16):
-        for y in range(16): t.p[x,y]=mul(c,.86+.2*abs(math.sin((x+.5)/16*math.pi*4)))
-    for x in range(16):
-        for y in (0,1,14,15): t.put(x,y,mul(trim,1.1 if y%2 else .85))
+    R=ramp(c); Q=ramp(trim); t=Tex(16,16,c)          # 등롱: 대오리 사이로 부푼 비단
+    for x in range(16): t.rect(x,0,1,16,R[[0,2,3,2][x%4]])
+    for y,k in ((0,3),(1,1),(14,2),(15,0)): t.rect(0,y,16,1,Q[k])
     t.save('block/'+name)
 silk('deung_red','#c8372a','#c79a45'); silk('deung_blue','#33607a','#c79a45'); silk('deung_old','#8b6a52','#6b5a44')
-t=Tex(16,16,'#c79a45',1).noise(.12); t.save('block/hwangdong'); t=Tex(16,16,'#4a4843',2).noise(.1); t.save('block/mussoe')
-t=Tex(16,16,'#6d3f28',1); 
+def metal(name,c):
+    R=ramp(c); t=Tex(16,16,c)
+    for y in range(16):
+        t.rect(0,y,16,1,R[3 if y<2 else 1 if y>11 else 2])
+    t.rect(0,15,16,1,R[0]); t.save('block/'+name)
+metal('hwangdong','#c79a45'); metal('mussoe','#4a4843')
+R=ramp('#6e4026'); t=Tex(16,16,'#6e4026'); col=[0,1,1,2,2,3,3,2,2,2,2,2,1,1,0,0]
 for x in range(16):
-    for y in range(16): t.p[x,y]=mul('#6e4026',.75+.45*math.sin((x+3)/19*math.pi)*(1 if y%5 else .86))
-t.noise(.04).save('block/onggi')
-t=Tex(16,16,'#b8322a',1).grain(.12,True); t.save('block/susil')
-def hemp(name,c,s): Tex(16,16,c,s).grain(.05).grain(.05,True).save('block/'+name)
-hemp('cheon_indigo','#33475f',1); hemp('cheon_red','#9c3328',2); hemp('cheon_hemp','#c9b48a',3); hemp('cheon_jade','#4d8a78',4)
-t=Tex(16,16,'#3a2418',1).noise(.2)
-for _ in range(26): t.put(t.r.randrange(16),t.r.randrange(16),t.r.choice(('#f0a23a','#e0632a','#ffd27a')))
-t.save('block/sutbul')
-# 간판·현판
-def sign(name,txt,bg='#2b2019',fg='#e3c98d',w=96,h=32,frame='#8e2f23',vert=False):
-    t=Tex(w,h,bg,len(txt)).grain(.1,vert).noise(.03)
-    for k in range(3):
-        c=mul(frame,(1.15,1,.75)[k]); t.d.rectangle((k,k,w-1-k,h-1-k),outline=c)
-    t.p=t.im.load()
-    if vert:
-        n=len(txt); s=min(w-10,(h-10)//n)
-        for i,ch in enumerate(txt): t.text(ch,w//2,h/2+(i-(n-1)/2)*s*1.04,int(s*.94),fg)
-    else: t.text(txt,w//2,h//2-1,int(min(h*.66,(w-12)/len(txt)*1.05)),fg)
+    for y in range(16): t.p[x,y]=R[max(0,col[x]-(y in(4,12)))]
+t.save('block/onggi')
+R=ramp('#b8322a'); t=Tex(16,16,'#b8322a')
+for x in range(16): t.rect(x,0,1,16,R[[1,2,3,2,0,2,3,1][x%8]])
+t.save('block/susil')
+def hemp(name,c):
+    R=ramp(c,.6); t=Tex(16,16,c)                     # 늘어진 천: 넓은 주름 두 골
+    for x in range(16): t.rect(x,0,1,16,R[[3,2,2,2,2,1,1,2][x%8]])
+    t.rect(0,15,16,1,R[0]); t.save('block/'+name)
+hemp('cheon_indigo','#33475f'); hemp('cheon_red','#9c3328'); hemp('cheon_hemp','#c9b48a'); hemp('cheon_jade','#4d8a78')
+def ember(name,c,seed,step,hot):
+    """불씨가 비치는 덩어리. 조각은 단단한 색면이고 틈만 달아오른다."""
+    R=ramp(c); I,at=cells(16,16,step,seed); t=Tex(16,16,c)
+    for x in range(16):
+        for y in range(16):
+            n=I[x][y]; gap=at(x+1,y)!=n or at(x,y+1)!=n; lit=not gap and (at(x-1,y)!=n or at(x,y-1)!=n)
+            t.p[x,y]=hx(hot[0] if (n*7+seed)%3==0 else hot[1] if (n*7+seed)%3==1 else hot[2]) if gap else R[3 if lit else 2-(n%2)]
     t.save('block/'+name)
-SIGNS={'gaekjan':('淸河客棧','청하객잔 현판'),'daejang':('鐵匠','대장간 현판'),'yakbang':('藥房','약방 현판'),'geoyeseo':('換市','거래소 현판'),'pyoguk':('鏢局','표국 현판'),'muyeong':('無影寺','무영사 현판'),'guryongtap':('九龍塔','구룡탑 현판'),'gwimun':('鬼門','귀문 현판'),'ilju':('淸河鎭','청하진 현판'),'sanjang':('紅葉山莊','홍엽산장 현판'),'juga':('酒家','주막 현판'),'bukseol':('北雪堂','북설당 현판'),'nakan':('落雁城','낙안성 현판'),'gwana':('官衙','관아 현판'),'cheongsong':('靑松劍門','청송검문 현판'),'heukcheol':('黑鐵刀幇','흑철도방 현판'),'baekryeon':('白蓮庵','백련암 현판'),'biyeon':('飛燕閣','비연각 현판'),'hyeoneum':('玄音谷','현음곡 현판')}
+ember('sutbul','#3a2418',2,5.4,('#ffc862','#f0803a','#c8481f'))
+# 간판·현판
+def sign(name,txt,bg='#2b2019',fg='#e3c98d',w=96,h=32,frame='#8e2f23'):
+    R=ramp(bg,.7); Q=ramp(frame); t=Tex(w,h,bg)
+    for y in range(6,h-4,5): t.rect((y*13)%23,y,w//3,1,R[1]); t.rect((y*13)%23+w//2,y+2,w//4,1,R[1])
+    for k,c in enumerate((Q[3],Q[2],Q[0])): t.d.rectangle((k,k,w-1-k,h-1-k),outline=c)
+    t.p=t.im.load(); s=int(min(h*.74,(w-12)/len(txt)*.98)); t.text(txt,w//2+1,h//2+1,s,R[0]); t.text(txt,w//2,h//2,s,fg); t.save('block/'+name)
+SIGNS={'gaekjan':('清河客棧','청하객잔 현판'),'daejang':('鐵匠','대장간 현판'),'yakbang':('藥房','약방 현판'),'geoyeseo':('換市','거래소 현판'),'pyoguk':('鏢局','표국 현판'),'muyeong':('無影寺','무영사 현판'),'guryongtap':('九龍塔','구룡탑 현판'),'gwimun':('鬼門','귀문 현판'),'ilju':('清河鎭','청하진 현판'),'sanjang':('紅葉山莊','홍엽산장 현판'),'juga':('酒家','주막 현판'),'bukseol':('北雪堂','북설당 현판'),'nakan':('落雁城','낙안성 현판'),'gwana':('官衙','관아 현판'),'cheongsong':('靑松劍門','청송검문 현판'),'heukcheol':('黑鐵刀幫','흑철도방 현판'),'baekryeon':('白蓮庵','백련암 현판'),'biyeon':('飛燕閣','비연각 현판'),'hyeoneum':('玄音谷','현음곡 현판')}
 for k,(tx,ko) in SIGNS.items():
     sign('hyeonpan_'+k,tx,*(('#3a362f','#d9c79a') if k in('muyeong','gwimun') else ()))
     prop('hyeonpan_'+k,ko,[box((-14,3,13),(30,14,15.5),{'south':'#a','*':'#b'},rot=(8,0,0),org=(8,3,15),uv={'south':[0,0,16,16]})],{'a':'hyeonpan_'+k,'b':'bo'},shape=[0,3,12,16,14,16],solid=False,sound='wood')
 for k,(tx,c,ko) in {'juk':('酒','cheon_red','주막 깃발'),'yong':('龍','cheon_indigo','용 깃발'),'pyo':('鏢','cheon_jade','표국 깃발'),'mu':('武','cheon_hemp','수련장 깃발')}.items():
     base={'cheon_red':'#9c3328','cheon_indigo':'#33475f','cheon_jade':'#4d8a78','cheon_hemp':'#c9b48a'}[c]
-    t=Tex(32,64,base,3).grain(.04).grain(.04,True); t.text(tx,16,22,22,'#2a1c14' if c=='cheon_hemp' else '#efe2c2')
+    R=ramp(base,.7); t=Tex(32,64,base)
+    for x in range(32): t.rect(x,0,1,64,R[[2,2,2,3,2,2,2,1][x//2%8]])
+    t.text(tx,17,23,24,R[0]); t.text(tx,16,22,24,'#2a1c14' if c=='cheon_hemp' else '#efe2c2')
     for x in range(32):
         cut=int(4*abs(((x+4)%8)-4)/4*1.5)
         for y in range(64-cut,64): t.p[x,y]=(0,0,0,0)
         for y in (2,3): t.put(x,y,'#c79a45')
     t.save('block/gi_'+k)
     prop('gitbal_'+k,ko,[box((7,-16,1),(9,32,3),'#w'),box((8,-6,3),(8.05,30,15),{'east':'#a','west':'#a'},uv={'east':[16,0,0,16],'west':[0,0,16,16]},rot=(0,6,0),org=(8,0,2)),box((7.4,29,2),(8.6,30.2,15.5),'#w')],{'a':'gi_'+k,'w':'gidung_brown'},shape=[6,0,0,10,16,4],solid=False,sound='wood')
-t=Tex(32,32,'#33475f',5).grain(.05,True); t.text('九',16,17,18,'#e8dcc0')
+R=ramp('#33475f',.7); t=Tex(32,32,'#33475f')
+for x in range(32): t.rect(x,0,1,32,R[[2,2,3,2,2,2,1,2][x%8]])
+t.rect(0,30,32,2,R[0]); t.rect(0,20,32,1,'#e8dcc0'); t.rect(0,22,32,2,'#e8dcc0')
 for x in (0,10,11,21,31):
     for y in range(8,32): t.p[x,y]=(0,0,0,0)
 t.save('block/noren_t')
@@ -353,41 +374,65 @@ prop('bae','나룻배',[box((1,0,-14),(15,2,30),'#a'),box((-1,2,-12),(1,7,28),'#
 prop('yongseok','용맥 비석',[box((0,0,0),(16,3,16),'#s'),box((2,3,2),(14,5,14),'#s'),box((4,5,5),(12,28,11),'#s'),box((3,26,4),(13,30,12),'#s'),box((5,30,5.6),(11,32,10.4),'#s'),box((6,9,10.8),(10,23,11.4),'#j')],{'s':'panseok','j':'cheon_jade'},light=7,shape=[1,0,1,15,16,15])
 prop('gwihwan','귀환 향로',[box((-2,0,-2),(18,3,18),'#s'),box((0,3,0),(16,5,16),'#s'),box((2,8,2),(14,18,14),'#a'),box((.4,17,.4),(15.6,20,15.6),'#a'),box((2.4,19.4,2.4),(13.6,20.4,13.6),'#c'),box((3,5,3),(5.4,9,5.4),'#a'),box((10.6,5,3),(13,9,5.4),'#a'),box((3,5,10.6),(5.4,9,13),'#a'),box((10.6,5,10.6),(13,9,13),'#a'),box((-2,13,6),(2,23,10),'#a'),box((14,13,6),(18,23,10),'#a'),box((5,11,13.8),(11,16,14.8),'#j')],{'s':'gidan','a':'hwangdong','c':'sutbul','j':'cheon_jade'},light=15,shape=[0,0,0,16,16,16],smoke=True)
 # ───────── 식생·채집
-def leaves(id,ko,cols,s,dens=.8,**k):
-    t=Tex(16,16,None,s)
-    for x in range(16):
-        for y in range(16):
-            if t.r.random()<dens: t.p[x,y]=mix(cols[0],cols[1],t.r.random())
-    for _ in range(12):
-        x,y=t.r.randrange(16),t.r.randrange(16); c=t.r.choice(cols[2:]) if len(cols)>2 else mul(cols[1],1.15)
-        for dx,dy in((0,0),(1,0),(0,1),(-1,0),(0,-1)): t.put((x+dx)%16,(y+dy)%16,mul(c,1-.12*(abs(dx)+abs(dy))))
+EDGE={'maple':(1,1,-1,-1),'zelk':(0,1,0,0),'needle':(2,-1,1,-1),'bamboo':(0,2,1,-1),'willow':(0,1,2,1),'plum':(0,0,1,0)}
+def leaves(id,ko,cols,s,kind='zelk',hole=0,**k):
+    """잎을 낱장이 아니라 뭉치로 칠한다. 뭉치마다 위는 밝고 밑은 그늘, 가장자리 톱니만 나무마다 다르다."""
+    R=ramp(cols[1]); R=[hx(cols[0]),mix(cols[0],cols[1],.55),hx(cols[1]),hx(cols[2])]; t=Tex(16,16,R[0],s); E=EDGE[kind]
+    rx,ry={'needle':(5,3),'bamboo':(6,2.6),'willow':(3,6)}.get(kind,(4.8,4.2)); C=((3,12),(11,14),(7,7),(15,6),(1,3),(10,1))
+    for n,(cx,cy) in enumerate(C):
+        for dx in range(-8,9):
+            top=ry*math.sqrt(max(0,1-(dx/(rx+.5))**2)); 
+            if abs(dx)>rx: continue
+            up=round(top-(E[(dx+n)%4]*.5)); dn=round(top*.8+E[(dx+n+2)%4]*.5)
+            for dy in range(-up,dn+1):
+                q=(dy+up)/max(1,up+dn); t.wput(cx+dx,cy+dy,R[3] if q<.24 and abs(dx)<rx*.75 else R[2] if q<.62 else R[1])
+        t.rect(0,0,0,0,R[0])
+    if kind=='plum':
+        for x,y in((3,9),(12,11),(7,4),(14,3)): t.wput(x,y,'#d8a83e')
+    for i in range(hole):                                   # 하늘이 비치는 틈
+        x,y=(i*7+s*3)%16,(i*5+s)%16
+        for dx,dy in((0,0),(1,0),(0,1),(1,1),(2,1)): t.p[(x+dx)%16,(y+dy)%16]=(0,0,0,0)
     t.save('block/'+id); 
     e=[box((0,0,0),(16,16,16),'#a'),box((-3,1,8),(19,15,8.02),{'north':'#a','south':'#a'},rot=(0,45,0),uv={'north':[0,0,16,16],'south':[0,0,16,16]}),box((-3,1,8),(19,15,8.02),{'north':'#a','south':'#a'},rot=(0,-45,0),uv={'north':[0,0,16,16],'south':[0,0,16,16]}),box((1,8,-3),(15,8.02,19),{'up':'#a','down':'#a'},rot=(0,30,0),uv={'up':[0,0,16,16],'down':[0,0,16,16]})]
     model(id,e,{'a':id},ao=True); wj('blockstates/'+id,{'variants':{'':[{'model':f'{NS}:block/{id}'},{'model':f'{NS}:block/{id}','y':90},{'model':f'{NS}:block/{id}','y':180}]}}); item(id); reg(id,'leaves',ko,sound='grass',**k)
-leaves('danpung_red','붉은 단풍잎',('#8f2a1c','#b53d22','#d05a2a'),1,fall='#c04526'); leaves('danpung_orange','주황 단풍잎',('#b5651f','#d08328','#e6a63c'),2,fall='#d8892c'); leaves('danpung_yellow','노란 단풍잎',('#b8932a','#d6b23c','#ead060'),3,fall='#dcb83e'); leaves('solip','솔잎',('#24442f','#33593a','#47704a'),4,.72); leaves('daeip','댓잎',('#4e7a3a','#6b9a48','#8ab85c'),5,.5,fall='#7ba650'); leaves('maehwa','매화',('#d9a6ae','#efd0d2','#fbeeee'),6,.6,fall='#f0d0d4'); leaves('beodeul','버들잎',('#6c8f45','#87a957','#a6c270'),7,.62); leaves('neutip','느티나무 잎',('#5c7a3a','#6d8b45','#4e6a33','#7c9850'),41,.84)
-t=Tex(16,16,'#6f9a4c',1)
-for x in range(16):
-    for y in range(16): t.p[x,y]=mul('#6c9a48',.7+.45*math.sin((x+.5)/16*math.pi))
-for x in range(16): t.put(x,3,'#b9c98a'); t.put(x,4,mul('#4d7435',.9)); 
-t.noise(.04).save('block/wangdae')
+leaves('danpung_red','붉은 단풍잎',('#7e2418','#b03a21','#d8643a'),1,'maple',3,fall='#c04526'); leaves('danpung_orange','주황 단풍잎',('#a0541b','#cf7f27','#eaae4c'),2,'maple',3,fall='#d8892c'); leaves('danpung_yellow','노란 단풍잎',('#a07c22','#d0aa38','#eed46c'),3,'zelk',3,fall='#dcb83e'); leaves('solip','솔잎',('#1f3a2a','#315838','#4c7a50'),4,'needle',3); leaves('daeip','댓잎',('#42693a','#64934a','#92c066'),5,'bamboo',4,fall='#7ba650'); leaves('maehwa','매화',('#b98790','#ebc6ca','#fdf2f0'),6,'plum',4,fall='#f0d0d4'); leaves('beodeul','버들잎',('#5c7d3d','#84a656','#b0ca7a'),7,'willow',4); leaves('neutip','느티나무 잎',('#48622f','#6a8944','#8dab5c'),41,'zelk',3)
+R=ramp('#6c9a48'); t=Tex(16,16,'#6c9a48'); col=[0,1,1,2,2,3,3,2,2,2,2,1,1,1,0,0]
+for x in range(16): t.rect(x,0,1,16,R[col[x]])
+t.rect(0,3,16,1,'#c3d296'); t.rect(0,4,16,1,R[0]); t.save('block/wangdae')
 def bam(r,x=8,z=8): return [box((x-r,0,z-r*.6),(x+r,16,z+r*.6),'#a'),box((x-r*.6,0,z-r),(x+r*.6,16,z+r),'#a'),box((x-r-.4,12,z-r*.6-.3),(x+r+.4,13,z+r*.6+.3),'#a')]
 wj('blockstates/wangdae',{'variants':{'':[{'model':f'{NS}:block/wangdae','y':y} if y else {'model':f'{NS}:block/wangdae'} for y in(0,90,180,270)]}}); model('wangdae',bam(2.2),{'a':'wangdae'}); item('wangdae'); reg('wangdae','post','왕대',shape=[5,0,5,11,16,11],sound='bamboo')
 def plant(id,ko,draw,h=16,item_=True,**k):
     t=Tex(16,16,None,len(id)); draw(t); t.save('block/'+id); wj('models/block/'+id,{'parent':'minecraft:block/cross','textures':{'cross':T(id)}}); wj('blockstates/'+id,{'variants':{'':{'model':f'{NS}:block/{id}'}}}); item(id); reg(id,'plant',ko,shape=[2,0,2,14,h,14],solid=False,collide=False,sound='grass',**k)
-def stems(cols,n,hmin,hmax,top=None):
+def blades(cols,xs,top=None,tip=None):
+    """풀줄기. (자리, 높이, 기울기) 목록대로 그린다. 밑동은 그늘, 끝은 밝다."""
     def f(t):
-        for i in range(n):
-            x=t.r.randrange(1,15); h=t.r.randint(hmin,hmax); c=t.r.choice(cols); lean=t.r.choice((-1,0,0,1))
-            for y in range(h): t.put(x+(lean if y>h*.6 else 0),15-y,mul(c,.75+.4*y/h))
-            if top and i%2==0:
-                for dx,dy in((0,0),(1,0),(-1,0),(0,-1),(0,1)): t.put(x+lean+dx,15-h+dy,mul(top,1.1 if dy<0 else .95))
+        for i,(x,h,lean) in enumerate(xs):
+            R=ramp(cols[i%len(cols)])
+            for y in range(h): t.put(x+(lean if y>h*.55 else 0)+(lean if y>h*.85 else 0),15-y,R[0] if y<2 else R[1] if y<h*.4 else R[2] if y<h-2 else R[3])
+            if top and i%2==0: Q=ramp(top); t.art(x+2*lean-1,15-h-2,tip,{'a':Q[3],'b':Q[2],'c':Q[1]},wrap=False)
     return f
-plant('eoksae','억새',stems(('#b9a26a','#a18a52','#8d8a4a'),11,7,14,'#cdb68a'),14); plant('nakyeop','떨어진 단풍',lambda t:[t.put(t.r.randrange(16),15-t.r.randrange(3),t.r.choice(('#b53d22','#d08328','#d6b23c'))) for _ in range(26)],3)
-plant('galdae','갈대',stems(('#7d8a4a','#94934f'),10,9,15,'#8b5e3a'),16)
-HERB={'yakcho_dangui':('당귀',('#557a3c','#6a9148'),'#efe9d4'),'yakcho_seolcho':('설련초',('#6d8f86','#86aa9e'),'#d8eef0'),'yakcho_hongsam':('산삼',('#4d7434','#5f8a3f'),'#c8372a'),'yakcho_yeongji':('영지',('#6b4a2e','#7d5836'),'#a5482e'),'yakcho_gwihwa':('귀화초',('#3d4a55','#4e5f6b'),'#7fd6c2')}
-for k,(ko,c,top) in HERB.items(): plant(k,ko,stems(c,7,5,11,top),12,node='herb',light=5 if 'gwi' in k else 0)
+EAR=['...aa','..aaa','.aabb','.aabb','bbbb.','bbb..']; REED=['.a.','abc','abc','abc','.c.']
+W1=((3,8,0),(4,4,0),(7,10,0),(8,5,0),(11,8,0),(12,4,0))
+plant('eoksae','억새',blades(('#b9a26a','#a18a52'),W1,'#c2a98a',EAR),14)
+plant('nakyeop','떨어진 단풍',lambda t:[t.art(x,y,A,{'a':ramp(c)[3],'b':ramp(c)[2],'c':ramp(c)[1]},wrap=False) for x,y,c,A in ((0,13,'#b53d22',['.bb.','bbbb','.cc.']),(4,14,'#d08328',['bb..','.bbb']),(8,13,'#d6b23c',['bb..','bbbb','.cc.']),(12,12,'#b53d22',['..bb','bbb.']),(12,13,'#d08328',['.bb.','bbbb','.cc.']))],3)
+plant('galdae','갈대',blades(('#7d8a4a','#94934f'),((2,11,0),(5,9,0),(7,13,0),(10,10,1),(12,13,0),(14,8,0)),'#8b5e3a',REED),16)
+def herb(c,top,kind):
+    """약초: 곧은 줄기 하나에 마주난 잎, 꼭대기에 꽃이나 열매."""
+    def f(t):
+        R=ramp(c); Q=ramp(top); t.rect(7,6,1,10,R[1]); t.rect(8,6,1,10,R[0]); L=['.aab.','abbbb','.ccbb']
+        for x,y,fl in ((2,12,0),(9,11,1),(3,8,0),(9,7,1)): t.art(x,y,L,{'a':R[3],'b':R[2],'c':R[1]},wrap=False,flip=fl)
+        A={'umbel':['.aa.aa.','abbabba','.cbbbc.','..c.c..'],'star':['...a...','.a.a.a.','..aba..','.abcba.','..aba..'],'berry':['..aa...','.abbaa.','.bbabb.','..cbbc.'],'cap':['..aaa..','.abbbb.','abbbbbc','.ccccc.']}[kind]; t.art(4,2,A,{'a':Q[3],'b':Q[2],'c':Q[1]},wrap=False)
+    return f
+HERB={'yakcho_dangui':('당귀','#60853f','#efe9d4','umbel'),'yakcho_seolcho':('설련초','#7a9d92','#d8eef0','star'),'yakcho_hongsam':('산삼','#567f3a','#c8372a','berry'),'yakcho_yeongji':('영지','#6b7a3e','#a5482e','cap'),'yakcho_gwihwa':('귀화초','#46555f','#7fd6c2','star')}
+for k,(ko,c,top,kd) in HERB.items(): plant(k,ko,herb(c,top,kd),14,node='herb',light=5 if 'gwi' in k else 0)
 def ore(id,ko,gem,light=0):
-    t=Tex(16,16,'#77746e',7).noise(.1); t.save('block/ore_rock'); g=Tex(16,16,gem,3).noise(.16); g.edge(0,0,16,16); g.save('block/'+id)
+    R=ramp('#77746e',.8); t=Tex(16,16,'#77746e'); I,at=cells(16,16,7,4)          # 모암: 크게 깨진 면
+    for x in range(16):
+        for y in range(16): n=I[x][y]; t.p[x,y]=R[0] if at(x,y+1)!=n else R[3] if at(x,y-1)!=n else R[2-(n%2)]
+    t.save('block/ore_rock'); G=ramp(gem); g=Tex(16,16,gem)                        # 결정: 비스듬히 깎인 면
+    for x in range(16):
+        for y in range(16): g.p[x,y]=G[[3,2,2,1,1,0][min(5,(x*2+y)%24//4)]]
+    g.save('block/'+id)
     prop(id,ko,[box((1,0,2),(14,7,13),'#s'),box((3,6,3),(12,12,11),'#s',rot=(0,18,0)),box((9,0,9),(16,5,16),'#s',rot=(0,30,0)),box((4,5,11),(7,13,14),'#g',rot=(18,0,12)),box((9,8,5),(12,16,8),'#g',rot=(0,20,-14)),box((1,4,4),(4,9,7),'#g',rot=(0,0,20)),box((11,3,12),(13,8,14),'#g',rot=(14,0,-16))],{'s':'ore_rock','g':id},shape=[1,0,1,15,12,15],node='ore',light=light)
 ore('gwang_cheol','철광맥','#a8785a'); ore('gwang_cheongdong','청동 광맥','#4f8f7a'); ore('gwang_hanok','한옥 광맥','#a9d6cf',5); ore('gwang_heuk','흑요 광맥','#3a3548',3)
 # 벽에 붙는 소품·바닥
@@ -396,36 +441,31 @@ prop('doltap','돌탑',[box((2,0,2),(14,3,13),'#a',rot=(0,8,0)),box((3,3,3),(13,
 os.remove(os.path.join(ASSETS,'models/block/dol_mudeogi.json'))
 prop('daetdol','댓돌',[box((-2,0,3),(18,5,13),'#a'),box((2,5,5),(5,6.4,11),'#c'),box((6,5,5.6),(9,6.4,11.6),'#c')],{'a':'panseok','c':'cheon_hemp'},shape=[0,0,3,16,5,13])
 prop('hojeop','족자',[box((2,-6,14.8),(14,16,15.1),{'south':'#a','north':'#a'},uv={'south':[0,0,16,16],'north':[0,0,16,16]}),box((1,15.4,14.4),(15,16.6,15.6),'#w'),box((1,-6.8,14.4),(15,-5.6,15.6),'#w')],{'a':'jokja','w':'bo'},shape=[1,0,14,15,16,16],solid=False,collide=False,sound='wool')
-t=Tex(32,56,'#ece2ca',3).noise(.02)
-for y,(a,b,c) in enumerate(((14,20,'#8d9a94'),(22,16,'#6a7873'),(30,24,'#3f4a47'))):
+t=Tex(32,56,'#ece2ca')
+for y,(a,c) in enumerate(((14,'#a9b3ab'),(22,'#74827c'),(30,'#3f4a47'))):       # 겹겹이 먼 산, 산허리는 안개
     for x in range(32):
-        h=int(a+6*math.sin((x+y*9)/(4+y*2))+3*math.sin(x/2.3+y)); 
-        for yy in range(h,h+9): t.put(x,yy+4,mix(c,'#ece2ca',(yy-h)/9))
-for y in range(36,50): t.put(8,y,'#3a3028'); t.put(9,y,'#4a3c30')
-for _ in range(40): t.put(8+t.r.randint(-5,6),36+t.r.randint(-4,5),t.r.choice(('#2f4a3a','#3d5c46')))
+        h=int(a+6*math.sin((x+y*9)/(4+y*2))+3*math.sin(x/2.3+y))
+        for yy in range(h,h+9): t.put(x,yy+4,mix(c,'#ece2ca',(0,.3,.65)[(yy-h)//3]))
+t.rect(8,37,1,13,'#3a3028'); t.rect(9,37,1,13,'#4a3c30')
+for x,y in ((3,36),(8,33),(6,39)): t.art(x,y,['..aaa..','.abbbb.','bbbbbbb'],{'a':'#4d6a56','b':'#2f4a3a'})
 t.rect(25,46,3,3,'#b8322a'); t.save('block/jokja')
 # 물·논·불
-plant('byeo','벼',stems(('#7f9a3f','#93a94a','#6c8a38'),12,8,13),13)
+plant('byeo','벼',blades(('#7f9a3f','#93a94a'),((1,9,0),(2,12,0),(4,10,-1),(6,12,0),(7,9,0),(9,12,1),(11,10,0),(12,12,0),(14,9,0))),13)
 def lily(id,ko,flower):
     t=Tex(16,16,None,9)
     for x in range(16):
         for y in range(16):
             d=math.hypot(x-7.5,y-7.5); a=math.atan2(y-7.5,x-7.5)
-            if d<7.6 and not(abs(a)<.22 and d>1): t.put(x,y,mul('#4f7d4a',1.12-.03*d-(.16 if int((a+4)*4)%2 else 0)))
+            if d<7.6 and not(abs(a)<.22 and d>1): t.put(x,y,ramp('#4f7d4a')[0 if d>6.7 else 1 if abs((a*8/math.pi/2+16.5)%1-.5)<.6/max(1,d) else 3 if d<3 else 2])
     t.save('block/yeonip'); e=[box((-2,.4,0),(14,.6,16),'#a',faces=('up','down'),uv={'up':[0,0,16,16],'down':[0,0,16,16]}),box((8,.8,9),(18,1,19),'#a',faces=('up','down'),uv={'up':[0,0,16,16],'down':[0,0,16,16]},rot=(0,40,0))]
-    f=Tex(16,16,'#e7a9b4',4).noise(.08)
+    f=Tex(16,16,'#e7a9b4')
     for y in range(16):
-        for x in range(16): f.p[x,y]=mix('#d9788c','#f6e4e0',y/15)
+        for x in range(16): f.p[x,y]=hx(('#d9788c','#e79dab','#f0c4c8','#f8e8e4')[y//4])
     f.save('block/yeonkkot')
     if flower: e+=[box((6.6,1,6.6),(9.4,3,9.4),'#c')]+[box((5.8,2,3.2),(10.2,2.7,8),'#f',rot=(28,k*60,0),org=(8,2,8)) for k in range(6)]+[box((6.4,3,4.8),(9.6,3.6,8),'#f',rot=(52,k*72+20,0),org=(8,3,8)) for k in range(5)]
     prop(id,ko,e,{'a':'yeonip','f':'yeonkkot','c':'cheon_jade'},shape=[1,0,1,15,1,15],solid=False,collide=False,sound='grass')
 lily('yeonip_pad','연잎',False); lily('yeonkkot_pad','연꽃',True)
-t=Tex(16,16,'#2a2426',5).noise(.16)
-for k in range(5):
-    x,y=t.r.randrange(16),t.r.randrange(16)
-    for _ in range(13):
-        t.put(x%16,y%16,t.r.choice(('#ff9a3a','#f0602a','#ffc25a','#d8431f'))); x+=t.r.choice((-1,0,1)); y+=t.r.choice((0,1,1))
-t.save('block/yongam'); cube('yongam','불 도는 바위',light=11)
+ember('yongam','#2a2426',5,5.4,('#ffb04a','#f0702e','#c8411c')); cube('yongam','불 도는 바위',light=11)
 wheel=[box((-1,6.4,2),(17,9.6,5.4),'#b',rot=(0,0,a)) for a in ()]
 for k in range(8):
     a=k*45; wheel+=[box((7,8,3),(9,30,4.4),'#b',rot=(0,0,a)),box((7,8,11.6),(9,30,13),'#b',rot=(0,0,a)),box((-.6,26.6,3),(16.6,28.8,4.4),'#a',rot=(0,0,a)),box((-.6,26.6,11.6),(16.6,28.8,13),'#a',rot=(0,0,a)),box((7,22,3.6),(8.4,31.6,12.4),'#a',rot=(0,0,a+22.5))]

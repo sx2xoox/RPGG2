@@ -3,70 +3,87 @@ import json, math, random
 from pix import *
 import numpy as np
 RIGDIR='mod/src/main/resources/assets/guryong/rigs'
-def shade(im,seed,amt=.05,grad=.16,edge=.82,side=1.0):
-    r=random.Random(seed); w,h=im.size; p=im.load()
-    for y in range(h):
-        g=(1+grad/2-grad*y/max(1,h-1))*side
-        for x in range(w):
-            c=p[x,y]
-            if not c[3]: continue
-            f=g*(1+r.uniform(-amt,amt))
-            if w>3 and x in(0,w-1) or h>3 and y==h-1: f*=edge
-            p[x,y]=mul(c,f)
-    return im
 class Mat:
-    """면을 칠하는 재질. kind별로 결을 다르게 그린다."""
+    """면을 칠하는 재질. 먼저 칸마다 명암 단계(0 그늘 … 3 밝음)를 정하고, 마지막에 네 단계 색으로 바꾼다."""
     def __init__(s,c,kind='cloth',c2=None,hem=None,front=None,back=None,top=None,sides=None,deco=None): s.c,s.kind,s.c2,s.hem,s.front,s.back,s.top,s.sides,s.deco=c,kind,c2 or mul(c,.72),hem,front,back,top,sides,deco
-    def face(s,f,w,h,seed):
-        im=Image.new('RGBA',(max(1,w),max(1,h)),hx(s.c)); p=im.load(); r=random.Random(seed*31+hash_(f)); k=s.kind
-        if k=='cloth':
-            for i in range(max(1,w//5)):
-                x=r.randrange(w); q=.86 if i%2 else 1.1
-                for y in range(r.randrange(max(1,h//2)),h):
-                    xx=x+int(1.2*math.sin(y/4+i)); 
-                    if 0<=xx<w: p[xx,y]=mul(p[xx,y],q)
-        elif k=='fur':
-            for _ in range(w*h//5):
-                x,y=r.randrange(w),r.randrange(h); c=mix(s.c,s.c2,r.random()); 
-                for d in range(3):
-                    if y+d<h: p[x,y+d]=mul(c,1.08-.08*d)
-        elif k=='hair':
+    def tones(s,f,w,h,seed):
+        k=s.kind; I=[[2]*h for _ in range(w)]; flat=f in('up','down')
+        def put(x,y,v):
+            if 0<=x<w and 0<=y<h: I[x][y]=v
+        if k=='cloth' and not flat and h>6:                      # 아래로 갈수록 벌어지는 옷 주름
+            gap=6 if w>9 else 4; off=2+seed%2
+            for n,x0 in enumerate(range(off,w-1,gap)):
+                y0=int(h*(.3,.5,.38)[(n+seed)%3])
+                for y in range(y0,h):
+                    x=x0+(1 if y>h*.75 and n%2 else 0); put(x,y,1); put(x-1,y,3 if y>y0+1 else 2)
+                    if y>h*.8: put(x+1,y,1)
+        elif k=='fur':                                           # 등은 밝고 배는 어둡다. 경계만 털끝처럼 뾰족하다
+            Z=(0,1,2,3,1,0,2,1)
             for x in range(w):
-                q=r.uniform(.78,1.2)
-                for y in range(h): p[x,y]=mul(s.c,q*(1.05 if (x+y//5)%7==0 else 1))
-        elif k=='metal':
-            for y in range(h):
-                for x in range(w): p[x,y]=mul(s.c,1.22-.5*abs((x+.5)/w-.38)-.12*((y//6)%2))
-            for _ in range(w*h//40): x,y=r.randrange(w),r.randrange(h); p[x,y]=mul(s.c,.62)
-        elif k=='wood':
+                z=Z[(x+seed)%8]
+                for y in range(h):
+                    if flat: I[x][y]=2
+                    else: I[x][y]=3 if y<h*.18+z*.7 and h>7 else 1 if y>h*.72+z-1 else 2
+            if not flat and w>12 and h>10:                       # 옆구리 털 몇 가닥
+                for n,x in enumerate(range(4+seed%3,w-3,9)):
+                    y=int(h*.42)+n%2*2; put(x,y,1); put(x+1,y+1,1); put(x+1,y+2,1)
+        elif k=='hair':                                          # 머릿결: 굵은 가닥 + 윤기 한 줄
+            col=(2,2,1,2,3,2,1)
             for x in range(w):
-                q=r.uniform(.84,1.1)
-                for y in range(h): p[x,y]=mul(s.c,q*(1 if r.random()>.05 else .74))
-        elif k=='stone':
-            for _ in range(w*h//9):
-                x,y=r.randrange(w),r.randrange(h); q=r.choice((.8,1.14,.9))
-                for dx,dy in((0,0),(1,0),(0,1)):
-                    if x+dx<w and y+dy<h: p[x+dx,y+dy]=mul(s.c,q)
-            x,y=r.randrange(w),0
-            while y<h: p[x%w,y]=mul(s.c,.58); y+=1; x+=r.choice((-1,0,0,1))
-            for _ in range(w*h//26): p[r.randrange(w),r.randrange(h)]=hx(s.c2)
-        elif k=='scale':
+                for y in range(h): I[x][y]=col[(x+seed)%7]
+                if h>7 and not flat:
+                    for y in (int(h*.25),int(h*.25)+1): I[x][y]=min(3,I[x][y]+1)
+        elif k=='metal':                                         # 넓은 면광 + 이음새 + 못
+            for x in range(w):
+                q=(x+.5)/w; v=1 if q<.12 or q>.82 else 3 if .28<q<.44 else 2
+                for y in range(h): I[x][y]=v if w>3 else 2
+            if h>11 and w>5:
+                for y in range(8,h-3,9):
+                    for x in range(w): put(x,y,0); put(x,y+1,3)
+                    put(1,y-2,0); put(w-2,y-2,0)
+        elif k=='wood':                                          # 세로 결: 끊기는 긴 줄
+            for n,x in enumerate(range(1+seed%2,w,4)):
+                cut=(seed+n*5)%max(6,h)
+                for y in range(h):
+                    if not cut<=y<cut+3: put(x,y,1)
+            if w>8 and h>12:
+                x,y=w//2,int(h*.6)
+                for dx,dy,v in((0,0,0),(1,0,0),(0,-1,1),(1,-1,1),(0,1,1),(1,1,1),(-1,0,1),(2,0,1)): put(x+dx,y+dy,v)
+        elif k=='stone' and w*h>30:                              # 크게 깨진 면과 이어진 금
+            C,at=cells(w,h,9,seed,False)
+            for x in range(w):
+                for y in range(h): n=C[x][y]; I[x][y]=0 if at(x+1,y)!=n or at(x,y+1)!=n else 3 if at(x-1,y)!=n and at(x,y-1)!=n or at(x,y-1)!=n else 2-(n%3==1)
+        elif k=='scale':                                         # 엇갈린 비늘
             for y in range(h):
                 for x in range(w):
-                    o=(y//4%2)*3; cx=(x+o)%6; cy=y%4; p[x,y]=mul(mix(s.c,s.c2,.35 if (x+o)//6%3==0 else 0),1.22 if cy==0 and 1<=cx<=4 else .66 if cx==0 or cy==3 and cx in(1,5) else 1)
-        elif k=='paper':
-            for _ in range(w*h//16): x,y=r.randrange(w),r.randrange(h); p[x,y]=mul(s.c,r.choice((.93,1.05)))
-        elif k=='lava':
-            for y in range(h):
-                for x in range(w): p[x,y]=mul(s.c,r.uniform(.8,1.15))
-            for _ in range(max(1,w*h//60)):
-                x,y=r.randrange(w),r.randrange(h)
-                for _ in range(9): p[x%w,y%h]=hx(r.choice(('#ff9a3a','#f0602a','#ffc862'))); x+=r.choice((-1,0,1)); y+=r.choice((0,1))
+                    o=(y//4%2)*3; cx=(x+o)%6; cy=y%4; I[x][y]=3 if cy==0 and 1<=cx<=4 else 1 if cx in(0,5) or cy==3 else 2
+        if k!='lava':                                            # 덩어리 명암: 윗단은 밝고 밑단·모서리는 어둡다
+            for x in range(w):
+                for y in range(h):
+                    if not flat and h>5 and y>=h-max(1,h//7) or w>5 and x==w-1: I[x][y]=max(0,I[x][y]-1)
+                    elif not flat and h>5 and y==0: I[x][y]=min(3,I[x][y]+1)
+        return I
+    def face(s,f,w,h,seed):
+        w,h=max(1,w),max(1,h); im=Image.new('RGBA',(w,h)); p=im.load(); sd={'up':1.1,'down':.66,'north':1,'south':.94,'east':.88,'west':.88}[f]
+        soft={'paper':.6,'cloth':.85,'metal':1.1}.get(s.kind,1); R=[mul(c,sd) for c in ramp(s.c,soft)]
+        if s.kind=='lava':
+            C,at=cells(w,h,7,seed,False)
+            for x in range(w):
+                for y in range(h): n=C[x][y]; p[x,y]=hx(('#ffc862','#f0803a','#d8501f')[n%3]) if at(x+1,y)!=n or at(x,y+1)!=n else R[3 if at(x,y-1)!=n else 2-n%2]
+        else:
+            I=s.tones(f,w,h,seed)
+            for x in range(w):
+                for y in range(h): p[x,y]=R[I[x][y]]
+            if s.kind=='scale':
+                Q=[mul(c,sd) for c in ramp(mix(s.c,s.c2,.45))]
+                for x in range(w):
+                    for y in range(h):
+                        if ((x+(y//4%2)*3)//6+y//4)%4==0: p[x,y]=Q[I[x][y]]
+            assert len({p[x,y] for x in range(w) for y in range(h)})<=8
         if s.hem and f not in('up','down') and h>5:
-            t=max(1,h//9)
-            for y in range(h-t,h):
-                for x in range(w): p[x,y]=hx(s.hem)
-        im=shade(im,seed,side={'up':1.12,'down':.62,'north':1,'south':.92,'east':.86,'west':.86}[f]) if k!='lava' else im
+            t=max(1,h//9); H=ramp(s.hem)
+            for x in range(w):
+                for y in range(h-t,h): p[x,y]=mul(H[3 if y==h-t and t>1 else 2],sd)
         fn={'north':s.front,'south':s.back,'up':s.top,'east':s.sides,'west':s.sides}.get(f)
         if fn: d=ImageDraw.Draw(im); fn(im,d,w,h)
         if s.deco: s.deco(im,ImageDraw.Draw(im),w,h,f)

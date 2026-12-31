@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.*;
 final class Sects {
     final Architect t; final Arch a; Sects(Architect t) { this.t = t; a = t.a; }
     void go(int k) { t.sx = Terrain.SECTS[k][0]; t.sz = Terrain.SECTS[k][1]; }
-    void yard(int x0, int z0, int x1, int z1, String s, double keep) { for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) if (Noise.rnd(x + t.sx, z + t.sz, 151) < keep) t.set(x, t.top(x, z) - 1, z, b(s)); }
+    void yard(int x0, int z0, int x1, int z1, String s, double keep) { for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) if (Noise.patch(x + t.sx, z + t.sz, 151) < keep) t.set(x, t.top(x, z) - 1, z, b(s)); }
     void g(int x, int z, String id, int d) { t.at(x, t.top(x, z), z, 0); a.onGround(0, 0, id, d); }
     void build() { cheongsong(); heukcheol(); baekryeon(); biyeon(); hyeoneum(); t.frame(null); }
 

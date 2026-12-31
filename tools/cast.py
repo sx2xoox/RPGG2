@@ -1,18 +1,20 @@
 # 등장인물과 몬스터. gen_rigs.py가 읽어 들인다.
 def dots(c,n):
+    """얼룩: 엇갈린 자리에 둥근 덩이. 위쪽 한 줄만 밝다."""
     def f(im,d,w,h,face):
-        r=random.Random(w*h+len(face))
-        for _ in range(max(1,w*h//n)): x,y=r.randrange(w),r.randrange(h); d.rectangle((x,y,x+1,y+1),fill=hx(c))
+        q=max(5,int(math.sqrt(n)*1.6)); R=ramp(c)
+        for j,y in enumerate(range(2,h-2,q)):
+            for x in range(2+(j%2)*(q//2),w-2,q): d.rectangle((x,y,x+2,y+1),fill=R[2]); d.rectangle((x+(j%2),y+2,x+1+(j%2),y+2),fill=R[1])
     return f
 def stripe(c):
+    """줄무늬: 위가 굵고 끝이 가는 갈고리 무늬."""
     def f(im,d,w,h,face):
-        r=random.Random(w*7+h)
-        for x in range(2,w,6):
-            y0=r.randrange(0,max(1,h//3)); 
-            for y in range(y0,min(h,y0+h*2//3)):
-                q=x+int(1.4*math.sin(y*.7+x)); 
-                if 0<=q<w: im.putpixel((q,y),hx(c)); 
-                if 0<=q+1<w and y%5<3: im.putpixel((q+1,y),hx(c))
+        for n,x in enumerate(range(2,w,6)):
+            y0=(n*3)%max(1,h//4+1); L=max(3,h*2//3)
+            for y in range(y0,min(h,y0+L)):
+                q=x+int(1.6*math.sin((y-y0)*.45)); W=2 if y<y0+L*.55 else 1
+                for a in range(W):
+                    if 0<=q+a<w: im.putpixel((q+a,y),hx(c))
     return f
 def bujeok(im,d,w,h):
     d.rectangle((w//2-2,3,w//2+2,h-1),fill=hx('#d9b85a')); 
@@ -166,6 +168,8 @@ P('jang_heukcheol',robe='#33302e',trim='#a8562a',sash='#a8562a',pants='#2a2624',
 P('jang_baekryeon',robe='#d8c28a',trim='#8a4a2a',sash='#8a4a2a',pants='#a89060',style='bald',age=2,beard='#e8e4d8',long_beard=6,skirt=19)
 P('jang_biyeon',robe='#4a5878',trim='#c8ccd8',sash='#c8ccd8',pants='#2c344a',style='tail',eyes='narrow',skirt=12,slim=2)
 P('jang_hyeoneum',robe='#70508a',trim='#dccfe2',sash='#dccfe2',pants='#4a365c',style='long',skirt=22,slim=2,weapon='lute')
+P('baekn',robe='#e3dccb',trim='#33424a',sash='#33424a',pants='#59636a',hair='#8b8a86',style='topknot',hat='gat',beard='#9b9a96',age=1,cape='#3d5058',skirt=17,long_beard=5,slim=1)
+P('seomun',robe='#6f7d84',trim='#39464a',sash='#8e2f23',pants='#4a4038',hair='#5a544a',beard='#5a544a',age=1,skirt=10,cape='#6b5038',weapon=None)
 for i,(rb,tr,st_,ht,bd,fm) in enumerate((('#8f8468','#5a5038','topknot','towel',None,0),('#6f7c80','#3e484c','topknot','satgat','#3a332c',0),('#a8746a','#e2d8c2','bun',None,None,1),('#7a8c74','#e2d8c2','braid',None,None,1),('#a39672','#6e6040','topknot','band','#6b655c',0),('#8c7a96','#e2d8c2','bun',None,None,1))): P(f'town{i}',robe=rb,trim=tr,sash=tr,style=st_,hat=ht,beard=bd,skirt=21 if fm else 9,slim=2 if fm else 0,wide=2 if fm else 1,pants='#d9cdb4',back='pack' if i==1 else None)
 # ───────── 무림인(플레이어). 처음 복색과 다섯 문파 복색
 human('p_none',robe='#8f8468',trim='#4e4632',sash='#7a3b22',pants='#5a5040',style='topknot',skirt=8,wide=1,weapon='club')
@@ -183,7 +187,22 @@ def geum(r): r.bone('geum','chest',(0,30,-10),(0,0,0)); r.cube('geum',(-18,28,-1
 human('p_hyeoneum',robe='#70508a',trim='#dccfe2',sash='#dccfe2',pants='#4a365c',style='long',skirt=20,slim=1,extra=geum)
 # 무기만 따로(1인칭, 장비 그림)
 if __name__=='__main__':
-    for r in RIGS.values(): r.save()
+    for n,r in RIGS.items():
+        if n.startswith('p_'):
+            r.anims={**r.anims,**PLAY}
+            for a in PLAY.values(): assert all(b in r.bones or b in('weapon','weaponL','geum') for b in a['b']),n
+        r.save()
+    if len(sys.argv)>2 and sys.argv[1]=='pose':          # python3 gen_rigs.py pose 골격 : 동작마다 첫 타격 앞뒤 자세를 그려 본다
+        r=RIGS[sys.argv[2]]; ks=[k for k in PLAY if k not in('run','jump')]; S=170; sh=Image.new('RGB',(S*9,S*((len(ks)*3+8)//9)),(216,207,186)); d=ImageDraw.Draw(sh)
+        def at(a,t):
+            o={}
+            for b,k in a['b'].items():
+                for i in range(len(k)-1):
+                    if k[i][0]<=t<=k[i+1][0]: q=(t-k[i][0])/max(1e-6,k[i+1][0]-k[i][0]); A=(k[i]+[0]*6)[:7]; B=(k[i+1]+[0]*6)[:7]; o[b]=[A[j]+(B[j]-A[j])*q for j in range(1,7)]; break
+            return {b:v for b,v in o.items() if b in r.bones}
+        for i,k in enumerate(ks):
+            for j,t in enumerate((.95,1.12,1.6)): n=i*3+j; sh.paste(r.view(S,yaw=40,pose=at(PLAY[k],t),unit=2.1),(n%9*S,n//9*S)); d.text((n%9*S+3,n//9*S+3),'%s %.2f'%(k,t),fill=(40,30,20))
+        sh.save('/tmp/claude-0/s/927748019075/scratchpad/shots/poses.jpg',quality=88); sys.exit()
     names=[n for n in sys.argv[1:] if n in RIGS] or list(RIGS)
     if names:
         W=8; S=200; sh=Image.new('RGB',(W*S,((len(names)+W-1)//W)*(S+14)),(216,207,186)); d=ImageDraw.Draw(sh)

@@ -161,8 +161,11 @@ public final class Terrain {
         double h = base(x, z), rd = riverDist(x, z);
         h = padded(x, z, h);
         if (Math.hypot(x - 425, z - 530) < 66) return h; double[] r = road(x, z); double bank = 13 + Math.min(9, Math.abs(r[1] - h) * .5); if (r[0] < bank && rd > 10) h = lerp(r[1], h, Math.max(smooth(3.4, bank, r[0]), 1 - smooth(10, 15, rd)));
+        double pl = Math.hypot(x - 415, z - 1504); if (pl < 28) h = lerp(Plaza.A, h, smooth(19, 28, pl)); double sq = Math.hypot(x, z + 130); if (sq < 32) h = lerp(Plaza.B, h, smooth(20, 32, sq));   // 광장은 평평하다
         return Math.max(20, h);
     }
+    /** 광장 높이는 둘레 땅의 평균에 맞춘다. */
+    static final class Plaza { static final double A = ring(415, 1504, 29), B = ring(0, -130, 33); static double ring(double x, double z, double r) { double s = 0; for (int i = 0; i < 24; i++) s += height(x + r * Math.cos(i * .2618), z + r * Math.sin(i * .2618)); return Math.floor(s / 24) + .2; } }
     static final java.util.concurrent.ConcurrentHashMap<Long, float[]> CACHE = new java.util.concurrent.ConcurrentHashMap<>();
     /** 칸 중심 높이. 청크 단위로 기억해 둔다. */
     public static double cell(int x, int z) {

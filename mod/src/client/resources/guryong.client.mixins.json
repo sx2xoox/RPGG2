@@ -1,1 +1,1 @@
-{"required":true,"package":"kr.guryong.client.mixin","compatibilityLevel":"JAVA_25","client":[],"injectors":{"defaultRequire":1}}
+{ "required": true, "package": "kr.guryong.client.mixin", "compatibilityLevel": "JAVA_25", "client": ["AvatarMixin"], "injectors": { "defaultRequire": 1 } }

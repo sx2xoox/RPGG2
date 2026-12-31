@@ -141,7 +141,7 @@ public final class Architect {
     void fields() {
         for (int[] f : new int[][]{{150, 60, 26, 18}, {186, 82, 20, 16}, {-120, 50, 22, 20}, {-116, -60, 24, 16}, {60, 160, 20, 22}}) for (int i = -f[2]; i <= f[2]; i++) for (int j = -f[3]; j <= f[3]; j++) {
             int x = f[0] + i, z = f[1] + j; if (Math.hypot(i / (double) f[2], j / (double) f[3]) > 1 + .16 * Noise.val(x / 7.0, z / 7.0, 60) || road(x, z)[0] < 6 || isReserved(x, z)) continue; int y = top(x, z); double e = height(x + .5, z + .5) + 1.2 * Noise.val(x / 16.0, z / 16.0, 61); boolean bank = Math.floorMod((int) Math.floor(e * 1.4), 3) == 0 && Math.floorMod((int) Math.floor((e + .12) * 1.4), 3) == 0 && false || Math.floorMod(x + (int) (3 * Noise.val(z / 9.0, 0, 62)), 11) == 0 || Math.floorMod(z + (int) (3 * Noise.val(x / 9.0, 5, 63)), 9) == 0;
-            set(x, y - 1, z, (bank ? Blocks.COARSE_DIRT : Noise.rnd(x, z, 64) < .4 ? Blocks.MUD : Blocks.PACKED_MUD).defaultBlockState()); if (!bank && Noise.rnd(x, z, 65) < .3) set(x, y, z, b("eoksae")); }
+            set(x, y - 1, z, (bank ? Blocks.COARSE_DIRT : Noise.patch(x, z, 64) < .4 ? Blocks.MUD : Blocks.PACKED_MUD).defaultBlockState()); if (!bank && Noise.rnd(x, z, 65) < .3) set(x, y, z, b("eoksae")); }
     }
     void banditCamp() {
         int cx = 212, cz = -96; at(cx, top(cx, cz), cz, 1);
@@ -171,7 +171,7 @@ public final class Architect {
         int cx = -430, cz = -78; gate(-430, -32, 0, 5, "muyeong", true);
         hall(cx, cz - 26, 0, spec("무영사 대웅전").size(7, 4, 4, 6).ruin(.24).sign("muyeong").steep(1, 1.7)); a.prop(0, 0, -6, "hyangro", 0); a.prop(-4, 0, -6, "buk", 0); a.prop(4, 0, -6, "haetae", 0); a.prop(-10, 0, -6, "chaekjang", 0);
         hall(cx - 28, cz, 3, spec("무영사 요사채").size(4, 2, 4, 4).ruin(.34)); npc("hyegwang", 0, 0, 0); a.prop(2, 0, -2, "soban", 0); a.prop(-5, 0, -2, "chaekjang", 0); a.prop(1, 0, -2, "bangseok", 0); hall(cx + 28, cz + 4, 1, spec("무영사 종루").size(2, 2, 4, 5).ruin(.18).open().shape(Shape.HIP).porch(false)); a.prop(0, 0, 0, "buk", 0); pagoda(cx - 15, cz + 14, 5); pagoda(cx + 16, cz + 20, 3);
-        for (int i = -17; i <= 17; i++) for (int j = -14; j <= 42; j++) { int x = cx + i, z = cz + j; if (isReserved(x, z) || Noise.rnd(x, z, 80) > .78 - Math.abs(i) / 60.0) continue; int t = top(x, z); set(x, t - 1, z, b(Noise.rnd(x, z, 81) < .5 ? "bakseok_moss" : "panseok_moss")); }
+        for (int i = -17; i <= 17; i++) for (int j = -14; j <= 42; j++) { int x = cx + i, z = cz + j; if (isReserved(x, z) || Noise.patch(x, z, 80) > .78 - Math.abs(i) / 60.0) continue; int t = top(x, z); set(x, t - 1, z, b(Noise.patch(x, z, 81) < .5 ? "bakseok_moss" : "panseok_moss")); }
         at(cx, top(cx, cz), cz, 0); for (int k = 0; k < 4; k++) { a.onGround(-7, -8 + k * 9, "seokdeung", 0); a.onGround(7, -8 + k * 9, "seokdeung", 0); } a.onGround(0, -9, "hyangro", 0); reserve(cx - 19, cz - 16, cx + 19, cz + 40); yongseok("muyeong", cx + 13, cz + 36, 1); at(cx, top(cx, cz), cz, 0); a.mark("boss.muyeong", 0, 0, 6); pavilion("와운정", -330, -112, 2, 2, "giwa_moss", true);
     }
     void pagoda(int x, int z, int n) {
