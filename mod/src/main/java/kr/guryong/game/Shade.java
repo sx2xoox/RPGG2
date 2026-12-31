@@ -14,8 +14,10 @@ public final class Shade extends Tower {
     public static final int NEED = 57;
     public static int best(PlayerData d, String b) { return d.shade.getOrDefault(b, 0); }
     static boolean can(PlayerData d) { return d.lv >= NEED && d.done.contains("m9_5"); }
+    /** 물은 본 것만 비춘다. 큰물과 무명은 한 번 이긴 뒤에야 비친다. */
+    public static boolean seen(PlayerData d, String b) { return switch (b) { case "keunmul" -> d.kills.getOrDefault(b, 0) > 0; case "mumyeong" -> d.towerBest >= 60; default -> true; }; }
     public static void enter(Fighter f, String b, int st) {
-        if (Relic.of(b) == null || !can(f.d)) return; st = Math.max(1, Math.min(st, Math.min(Relic.STAGES, best(f.d, b) + 1))); int s = st; if (!open(f, i -> new Shade(i, b, s))) return;
+        if (Relic.of(b) == null || !can(f.d) || !seen(f.d, b)) return; st = Math.max(1, Math.min(st, Math.min(Relic.STAGES, best(f.d, b) + 1))); int s = st; if (!open(f, i -> new Shade(i, b, s))) return;
         for (Fighter x : of(f).who) Net.msg(x.p, "tower", Net.o("name", "물그림자 " + s + "단계", "rule", Relic.HABIT[s]));
     }
     @Override String label() { return Mobs.of(boss).ko + " " + stage + "단계"; }
@@ -26,7 +28,7 @@ public final class Shade extends Tower {
     static void dress(GMob m, int st) { m.flag(GMob.SHADE, true); m.noLoot = true; m.might = Relic.might(m.def.id, st); m.more.addAll(Mobs.water(st)); m.echo = st >= 4; if (st >= 9) m.quick = .85; }
     @Override void tick() {
         if (over) { if (--wait <= 0) for (Fighter f : new ArrayList<>(who)) leave(f, ""); return; }
-        if (main != null) { t++; if (stage >= 8 && !split && !main.gone() && main.hp() < main.maxHp() * .5) { split = true; List<String> l = new ArrayList<>(Relic.ALL.keySet()); l.remove(boss); GMob m = add(Game.server.getLevel(Game.TOWER), l.get(R.nextInt(l.size())), 60, Relic.hp("", stage) * .28 * (1 + .6 * (who.size() - 1)), 1, false); if (m != null) { dress(m, 1); for (Fighter f : who) Game.toast(f.p, "물속에서 " + m.def.ko + "의 그림자가 따라 나왔다"); } } }
+        if (main != null) { t++; if (stage >= 8 && !split && !main.gone() && main.hp() < main.maxHp() * .5) { split = true; List<String> l = new ArrayList<>(Relic.ALL.keySet()); l.removeAll(List.of(boss, "keunmul", "mumyeong")); GMob m = add(Game.server.getLevel(Game.TOWER), l.get(R.nextInt(l.size())), 60, Relic.hp("", stage) * .28 * (1 + .6 * (who.size() - 1)), 1, false); if (m != null) { dress(m, 1); for (Fighter f : who) Game.toast(f.p, "물속에서 " + m.def.ko + "의 그림자가 따라 나왔다"); } } }
         super.tick();
     }
     @Override double mend() { return stage >= 5 ? .5 : 1; }

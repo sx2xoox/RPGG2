@@ -64,42 +64,11 @@ def human(name,skin=SKIN,robe='#6d7f86',trim='#2f3a40',sash='#8e2f23',pants='#4a
     if extra: extra(r)
     r.anims=anims; RIGS[name]=r; return r
 # ───────── 짐승
-def beast(name,fur='#7c7466',fur2='#4a443a',scale=1.0,body=(16,16,38),leg=18,head=(14,13,13),snout=(8,7,9),tail=(5,5,26),ear=(4,7,2),kind='fur',tails=1,extra=None,eye='#e0b040',belly=None,stripes=None):
-    r=Rig(name,scale); m=Mat(fur,kind,fur2,deco=stripes); m2=Mat(fur2,kind,mul(fur2,.7)); bw,bh,bd=body; cy=leg
-    r.bone('root',None,(0,0,0)).bone('hip','root',(0,cy+bh/2,bd*.3)).bone('chest','hip',(0,cy+bh/2,0)).bone('head','chest',(0,cy+bh*.8,-bd/2))
-    r.cube('hip',(-bw/2+1,cy+1,0),(bw-2,bh-2,int(bd/2)),m); r.cube('chest',(-bw/2,cy,-bd/2),(bw,bh,int(bd/2)+2),m,.2); 
-    if belly: r.cube('chest',(-bw/2+2,cy-.6,-bd/2+2),(bw-4,2,bd-6),Mat(belly,kind))
-    hw,hh,hd=head; hy=cy+bh*.8-hh*.35; hz=-bd/2-hd+3
-    def ff(im,d,w,h):
-        for s in(0,1):
-            for x,y,c in((2,4,'#1c1512'),(3,4,eye),(4,5,eye),(3,5,'#1c1512'),(4,4,'#1c1512'),(2,3,mul(fur2,.7)),(3,3,mul(fur2,.7)),(4,3,mul(fur2,.7))): im.putpixel((w-1-x if s else x,min(h-1,y)),hx(c))
-    r.cube('head',(-hw/2,hy,hz),head,Mat(fur,kind,fur2,front=ff,deco=stripes)); sw,sh,sd=snout; r.bone('jaw','head',(0,hy+3,hz))
-    r.cube('head',(-sw/2,hy+3,hz-sd+1),(sw,sh-3,sd),Mat(mix(fur,'#e8dcc6',.35),kind,fur2,front=lambda im,d,w,h:d.rectangle((w//2-2,0,w//2+1,1),fill=hx('#1c1512')))); r.cube('jaw',(-sw/2+.5,hy,hz-sd+2),(sw-1,3,sd-1),Mat(mix(fur,'#e8dcc6',.25),kind,fur2,top=lambda im,d,w,h:d.rectangle((0,0,w,h),fill=hx('#8a3a34'))))
-    for x in(-sw/2+.6,sw/2-1.6): r.cube('head',(x,hy+.6,hz-sd+1.4),(1,3,1),'#f0e6d0')
-    ew,eh,ed=ear
-    for x in(-hw/2,hw/2-ew): r.cube('head',(x,hy+hh-1,hz+hd*.55),(ew,eh,ed),m2)
-    for i in range(tails):
-        a=(i-(tails-1)/2)*24; t=f'tail{i or ""}'; tw,th,td=tail; r.bone(t,'hip',(0,cy+bh-3,bd*.48),(-28,a,0)).bone(t+'b',t,(0,cy+bh-3,bd*.48+td*.5),(-16,0,0)); r.cube(t,(-tw/2,cy+bh-3-th/2,bd*.48-1),(tw,th,int(td*.55)),m); r.cube(t+'b',(-tw/2,cy+bh-3-th/2,bd*.48+td*.5-1),(tw,th,int(td*.5)),m2 if tails<2 else Mat('#f0e2cc',kind),.5)
-    lw=max(5,int(bw*.34))
-    for n,x,z in(('legFR',-1,-1),('legFL',1,-1),('legBR',-1,1),('legBL',1,1)):
-        px=x*(bw/2-lw/2-.5); pz=-bd/2+lw/2+2 if z<0 else bd/2-lw/2-1; par='chest' if z<0 else 'hip'; r.bone(n,par,(px,cy+4,pz)).bone(n+'2',n,(px,leg*.5,pz)); r.cube(n,(px-lw/2,int(leg*.45),pz-lw/2-1),(lw,int(leg*.55)+6,lw+2),m,.1); r.cube(n+'2',(px-lw/2,0,pz-lw/2),(lw,int(leg*.5)+1,lw),m2,-.2); r.cube(n+'2',(px-lw/2,0,pz-lw/2-2),(lw,3,lw+2),m2,.1)
-    if extra: extra(r,dict(hy=hy,hz=hz,hh=hh,hw=hw,hd=hd,cy=cy,bw=bw,bh=bh,bd=bd,sd=sd))
-    r.anims=beast_anims(tails); RIGS[name]=r; return r
 # ───────── 뱀·용
-def serpent(name,c,c2,belly,scale=1.0,n=13,w=20,head=None,mane=None):
-    r=Rig(name,scale); m=Mat(c,'scale',c2,back=None); r.bone('root',None,(0,0,0)); L=14; y0=w/2
-    # 몸통: 머리 쪽이 들리고 뒤는 땅에 깔린다
-    for i in range(n):
-        k=1-max(0,i-n*.45)/(n*.62); q=max(4,int(w*(.92 if i==0 else 1)*k)); par=f's{i-1}' if i else 'root'; z=i*L-L*2; rot=(0,0,0); r.bone(f's{i}',par,(0,y0,z),rot)
-        r.cube(f's{i}',(-q/2,y0-q/2,z),(q,q,L+2),m); r.cube(f's{i}',(-q/2+2,y0-q/2-.7,z),(max(2,q-4),1,L+1),Mat(belly,'scale',mul(belly,.8)))
-        if mane and i<n-3: r.cube(f's{i}',(-1.5,y0+q/2-1,z+2),(3,int(7*k)+2,L-4),Mat(mane,'hair'))
-    r.bone('head','s0',(0,y0,-L*2)); r.bone('jaw','head',(0,y0-3,-L*2-4)); head(r,y0,-L*2)
-    up={0:-10,1:-26,2:-34,3:-6,4:38,5:38}
-    for i in up:
-        if i<n: r.bones[f's{i}']['rot']=(0,0,0)
-    r.anims=serpent_anims(n,L)
-    RIGS[name]=r; return r
 exec(open(os.path.join(HERE,'cast.py')).read()) if __name__=='__main__' else None
+import bosses                                                # 우두머리 열넷
+for r in bosses.build(bosses.NAMES).values(): r.save()
+print(len(bosses.RIGS),'우두머리')
 import bestiary                                              # 열두 고을의 적 아흔여섯
 for r in bestiary.RIGS.values(): r.save()
 print(len(bestiary.RIGS),'적')

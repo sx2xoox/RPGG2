@@ -638,7 +638,7 @@ def tiles():
         for y in range(4,h,6): [d.line((x+1,y,min(w-1,x+4),y),fill=hx('#2c3036')) for x in range(0,w,5)]
     return f
 def keunmul():
-    r=golem('keunmul','#3f8a9c',W=30,D=20,eye='#000000'); kit.RIGS.pop('keunmul'); r.q=[]; r.scale=1.12 if hasattr(r,'scale') else 1; WA='#3d8799'; w=lambda c=WA,**k:soft(C(c,'paper',deco=flow(),**k),.8); FO=C('#dcebec','paper'); WD=lambda c='#7a5236',**k:C(c,'wood',**k); IR=C('#5a5e64','metal',deco=studs('#8a9096',5)); GW='#3a3e45'
+    r=golem('keunmul','#3f8a9c',W=30,D=20,eye='#000000'); kit.RIGS.pop('keunmul'); r.q=[]; r.scale=2.2 if hasattr(r,'scale') else 1; WA='#3d8799'; w=lambda c=WA,**k:soft(C(c,'paper',deco=flow(),**k),.8); FO=C('#dcebec','paper'); WD=lambda c='#7a5236',**k:C(c,'wood',**k); IR=C('#5a5e64','metal',deco=studs('#8a9096',5)); GW='#3a3e45'
     r.bones={}; [r.bone(b,p,v) for b,p,v in(('root',None,(0,0,0)),('hip','root',(0,44,0)),('chest','hip',(0,48,0)),('head','chest',(0,78,-2)),('armR','chest',(-17,72,0)),('foreR','armR',(-23,52,0)),('armL','chest',(17,72,0)),('foreL','armL',(23,52,0)))]
     def foam(b,pts,s=3):
         for i,(x,y,z) in enumerate(pts): q=s*(.8+.5*((i*5)%3)/2); r.box(b,(x,y,z),(q*1.5,q,q*1.2),FO,rot=(0,i*37%60,0))

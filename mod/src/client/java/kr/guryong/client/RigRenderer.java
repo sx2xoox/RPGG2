@@ -20,11 +20,11 @@ public class RigRenderer<T extends Mob> extends EntityRenderer<T, RigRenderer.S>
     final String kind;
     public RigRenderer(EntityRendererProvider.Context c, String kind) { super(c); this.kind = kind; }
     @Override public S createRenderState() { return new S(); }
-    @Override protected AABB getBoundingBoxForCulling(T e, float pt) { return e.getBoundingBox().inflate(3); } @Override protected boolean shouldShowName(T e, double d) { return false; } @Override protected float getShadowRadius(S s) { return s.hidden ? 0 : s.boundingBoxWidth * .55f; }
+    @Override protected AABB getBoundingBoxForCulling(T e, float pt) { return e.getBoundingBox().inflate(e instanceof GMob g && g.def.boss ? 7 : 3); } @Override protected boolean shouldShowName(T e, double d) { return false; } @Override protected float getShadowRadius(S s) { return s.hidden ? 0 : s.boundingBoxWidth * .55f; }
     static String rig(Entity e) { return e instanceof Npc n ? RigModel.has("npc_" + n.who()) ? "npc_" + n.who() : n.who().startsWith("town") && RigModel.has(n.who()) ? n.who() : n.who().equals("baekn") ? "baek" : "npc_town0" : ((GMob) e).def.id; }
     @Override public void extractRenderState(T e, S s, float pt) {
         super.extractRenderState(e, s, pt); s.m = RigModel.of(rig(e)); Motion mo = Motion.of(e.getId()); String idle = e instanceof Npc n ? n.pose() : "idle"; if (e instanceof Npc && !s.m.anims.containsKey(idle)) idle = "idle"; float[] p = mo.pose(s.m, e, pt, false, idle); s.yaw = Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot); float hy = Math.clamp(Mth.wrapDegrees(Mth.rotLerp(pt, e.yHeadRotO, e.yHeadRot) - s.yaw), -55f, 55f); boolean free = !mo.busy() && !(e instanceof Npc n && n.pose().equals("sit"));
-        s.mat = s.m.solve(p, free ? hy : 0, free ? e.getXRot(pt) * .7f : 0); boolean fl = Motion.now() - mo.flash < 2.2f; s.overlay = OverlayTexture.pack(OverlayTexture.u(fl ? .55f : 0), OverlayTexture.v(false)); s.size = 1; s.color = -1; s.hidden = e instanceof Npc n && !Client.visible(n.who());
+        s.mat = s.m.solve(p, free ? hy : 0, free ? e.getXRot(pt) * .7f : 0, e instanceof GMob bm ? bm.look() : 1); boolean fl = Motion.now() - mo.flash < 2.2f; s.overlay = OverlayTexture.pack(OverlayTexture.u(fl ? .55f : 0), OverlayTexture.v(false)); s.size = 1; s.color = -1; s.hidden = e instanceof Npc n && !Client.visible(n.who());
         if (e instanceof GMob g) { if (g.elite()) { s.size = 1.22f; s.color = 0xFFFFD9C4; } if (g.has(GMob.SHADE)) s.color = 0xFF86B4C4; if (g.has(GMob.SLOW)) s.color = 0xFFB9D4E0; if (g.has(GMob.BURN)) s.color = 0xFFFFC09A; }
         s.color = s.color & 0xFFFFFF | (int) (255 * View.veil(e, pt)) << 24;
     }

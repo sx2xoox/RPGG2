@@ -96,7 +96,7 @@ public final class Architect {
     Blueprint build() {
         frame(Region.CHEONGHA); town(); fields(); frame(null); harbor(); for (int[] q : Terrain.BRIDGES) bridge(q[0], q[1], q[2]); sx = -372; sz = 1096; banditCamp();
         frame(Region.JUKRIM); jukrim(); frame(Region.HONGYEOP); hongyeop(); frame(Region.MUYEONG); muyeong(); frame(Region.UNMONG); unmong(); frame(Region.BUKSEOL); bukseol(); frame(Region.HEUKRYONG); heukryong(); frame(Region.GWIMUN); gwimun(); frame(Region.TAPGOL); tapgol(); frame(null);
-        new City(this).build(); new Sects(this).build(); maw(); lampsAlong(); new Wayside(this).build();
+        new City(this).build(); new Sects(this).build(); maw(); lampsAlong(); dens(); new Wayside(this).build();
         for (Region g : Region.V) if (g.r > 0) bp.marks.putIfAbsent("yong." + g.name().toLowerCase(), new BlockPos(g.x, top(g.x, g.z), g.z));
         tidy(); Arch.joinColumns(bp);
         return bp;
@@ -214,6 +214,42 @@ public final class Architect {
         pavilion("용왕각", -470, -486, 0, 3, "giwa_moss", true); a.mark("npc.yongwang", 0, 0, -2); stoneWalk(-471, -472, -471, -440); yongseok("heukryong", -434, -434, 1); npcAt("dohyang", -440, -440); gate(-414, -416, 3, 5, null, true);
         int bx = -492, bz = -455; for (int i = -17; i <= 17; i++) for (int j = -17; j <= 17; j++) if (Math.hypot(i, j) + 2 * Noise.val(i / 5.0, j / 5.0, 74) < 16.5) { int g = top(bx + i, bz + j); for (int y = g - 1; y < 63; y++) set(bx + i, y, bz + j, y == 62 ? b("bakseok_moss") : Blocks.BASALT.defaultBlockState()); for (int y = 63; y < g; y++) set(bx + i, y, bz + j, AIR); } reserve(bx - 18, bz - 18, bx + 18, bz + 18); stoneWalk(-477, -455, -472, -455); mark("boss.imugi", bx, 63, bz);
     }
+    interface Skin { BlockState at(int u, int v, double d); }
+    /** 둘레가 트이고 고른 땅을 찾아 다진다. 바닥은 skin이 정하고, 비워 두면 둘레 땅빛을 그대로 쓴다. 돌려주는 값은 {x, 바닥 높이, z}. */
+    int[] plain(int wx, int wz, int rad, int reach, Skin skin) {
+        int bx = wx, bz = wz, R = rad + 8; double bs = 1e9; for (int i = -reach; i <= reach; i += 6) for (int j = -reach; j <= reach; j += 6) { int x = wx + i, z = wz + j; double rd = road(x, z)[0], s = Math.hypot(i, j) * .06 + Math.max(0, rd - 56) * .3; if (rd < rad + 9 || riverDist(x, z) < rad + 22 || Terrain.shore(x, z) < rad + 22) continue; int lo = 999, hi = 0; boolean bad = false; for (int k = 0; k < 49 && !bad; k++) { double q = k == 0 ? 0 : (k % 3 == 0 ? 1.3 : k % 3 == 1 ? 1 : .6) * rad, t = k * .3927; int px = x + (int) (q * Math.cos(t)), pz = z + (int) (q * Math.sin(t)), g = top(px, pz); bad = isReserved(px, pz) || Terrain.paddy(px, pz) > .02 || g < 65; lo = Math.min(lo, g); hi = Math.max(hi, g); } if (bad) continue; s += (hi - lo) * 1.6; if (s < bs) { bs = s; bx = x; bz = z; } }
+        int[] h = new int[25]; int n = 0; for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) h[n++] = top(bx + i * rad / 3, bz + j * rad / 3); Arrays.sort(h); int y = h[12]; at(bx, y, bz, 0);
+        for (int u = -R; u <= R; u++) for (int v = -R; v <= R; v++) { int x = bx + u, z = bz + v; double d = Math.hypot(u, v), e = d + 2.4 * Noise.val(x / 6.0, z / 6.0, 76); int g = top(x, z), w = e < rad ? y : (int) Math.round(y + (g - y) * Math.min(1, (e - rad) / 7)); if (e >= rad + 7) continue; BlockState b = d < rad + 1 ? skin.at(u, v, d) : null; if (b == null) b = Region.at(x, z) == Region.GWIHYEOL ? Noise.patch(x, z, 98) < .5 ? b("gidan_moss") : Blocks.GRAVEL.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState(); for (int q = w; q < g; q++) set(x, q, z, AIR); for (int q = Math.min(g, w) - 1; q < w; q++) set(x, q, z, q == w - 1 ? b : Blocks.DIRT.defaultBlockState()); }
+        reserve(bx - rad - 2, bz - rad - 2, bx + rad + 2, bz + rad + 2); return new int[]{bx, y, bz};
+    }
+    double nz(int u, int v, int k) { return Noise.patch(u + 700, v + 700, k); }
+    /** 비어 있던 네 고을의 우두머리 자리. 빈 논, 탑 마당, 무덤 사이, 기마대 진영. */
+    void dens() {
+        frame(null); BlockState mud = Blocks.PACKED_MUD.defaultBlockState(), soil = Blocks.COARSE_DIRT.defaultBlockState(), path = Blocks.DIRT_PATH.defaultBlockState(), root = Blocks.DIRT.defaultBlockState();
+        // 벼를 다 베고 고랑만 남은 논. 볏가리와 허수아비가 둘레에 서 있다
+        int[] c = plain(120, 930, 19, 96, (u, v, d) -> d + 5 * nz(u, v, 78) > 21 ? null : Math.floorMod(u, 5) == 0 ? mud : Math.floorMod(u, 5) == 2 ? root : soil);
+        for (int u = -19; u <= 19; u++) for (int v = -19; v <= 19; v++) { double d = Math.hypot(u, v); if (d > 11 && d < 18.5 && Math.floorMod(u, 5) == 2 && Noise.rnd(u, v, 81) < .55) a.set(u, 0, v, "byeo"); else if (d >= 17 && d < 20 && Noise.rnd(u, v, 82) < .3) a.set(u, 0, v, "eoksae"); }
+        for (double[] r : new double[][]{{-.5, 16, 3}, {-1.0, 17, 2}, {-2.5, 16, 3}, {2.6, 16.5, 2}, {.75, 17, 2}}) { int u = (int) (r[1] * Math.cos(r[0])), v = (int) (r[1] * Math.sin(r[0])), q = (int) r[2]; for (int i = 1 - q; i < q; i++) for (int l = 1 - q; l < q; l++) for (int y = 0; y < q; y++) if (Math.abs(i) + Math.abs(l) < 2 * q - 2) a.set(u + i, y, v + l, "hwangto"); a.roof("choga", Shape.HIP, u, v, q, q, q - .1, 1.6, 0, 0, 0); }
+        for (double t : new double[]{-1.6, 3.1, .15, 1.9}) { int u = (int) (13.5 * Math.cos(t)), v = (int) (13.5 * Math.sin(t)); for (int y = 0; y < 3; y++) a.set(u, y, v, "gidung_old"); a.set(u - 1, 2, v, "maru_old_slab"); a.set(u + 1, 2, v, "maru_old_slab"); a.roof("choga", Shape.HIP, u, v, 1, 1, 3, .7, 0, 0, 0); }
+        a.prop(-15, 0, 8, "suremae", 1); a.prop(-13, 0, 10, "jimjak", 0); mark("boss.heosudaejang", c[0], c[1], c[2]); footpath(c[0], c[2] + 21);
+        // 무너진 탑 마당. 받침 한 쌍 가운데 하나가 비어 있다
+        c = plain(1440, 1420, 20, 90, (u, v, d) -> { int m = Math.max(Math.abs(u), Math.abs(v)); if (m > 14 || nz(u, v, 78) < .2) return null; return m == 14 || m == 7 || u == 0 || v == 0 ? b("panseok_moss") : b(nz(u, v, 79) < .3 ? "gidan_moss" : "bakseok_moss"); });
+        for (int k = -2; k <= 2; k++) for (int q = -1; q <= 1; q += 2) { int h = (int) (Noise.rnd(k, q, 83) * 6); if (k == 0) { a.prop(q * 13, 0, 0, "seokdeung", q < 0 ? 3 : 1); continue; } a.set(q * 12, 0, k * 5, "gidan_moss"); if (h == 0) { for (int y = 0; y < 4; y++) a.set(q * (12 - y), 0, k * 5 + 1, "gidan_moss"); } else for (int y = 1; y <= h; y++) a.set(q * 12, y, k * 5, "gidan_moss"); }
+        for (int q = -1; q <= 1; q += 2) { for (int u = -1; u <= 1; u++) for (int v = -1; v <= 1; v++) { a.set(q * 6 + u, 0, 15 + v, "panseok_moss"); a.set(q * 6 + u, 1, 15 + v, u == 0 && v == 0 ? "gidan_moss" : "panseok_moss_slab"); } if (q > 0) a.prop(6, 2, 15, "haetae", 0); }
+        for (int y = 0, r = 4; y < 9; y++) { if (y % 3 == 2) r--; for (int u = -r; u <= r; u++) for (int v = -r; v <= r; v++) { boolean lip = y % 3 == 2; if (y > 4 && u + v > 9 - y) continue; int e = lip ? r + 1 : r; a.set(u, y, v - 17, lip ? "panseok_moss" : "gidan_moss"); if (lip) for (int w = -e; w <= e; w++) if (Math.abs(u) == r && Math.abs(v) == r) { a.set(w, y, -17 - e, "panseok_moss_slab"); if (y < 5) { a.set(w, y, -17 + e, "panseok_moss_slab"); a.set(e, y, -17 + w, "panseok_moss_slab"); a.set(-e, y, -17 + w, "panseok_moss_slab"); } } } }
+        a.prop(3, 0, -11, "doltap", 0); a.prop(-5, 0, -10, "doltap", 1); a.prop(16, 0, 9, "doltap", 2); mark("boss.haetae", c[0], c[1], c[2]); footpath(c[0], c[2] + 22);
+        // 주인 없는 무덤 사이로 난 상엿길
+        c = plain(520, 640, 20, 110, (u, v, d) -> Math.abs(u + 2.5 * Math.sin(v / 6.0)) < 2.4 ? path : d + 6 * nz(u, v, 78) > 22 ? null : nz(u, v, 79) < .35 ? root : nz(u, v, 79) < .6 ? Blocks.PODZOL.defaultBlockState() : soil);
+        int k0 = 0; for (double[] r : new double[][]{{-.35, 17, 3}, {.35, 17.5, 2.4}, {-1.05, 17, 2.6}, {2.2, 16.5, 2.4}, {2.85, 17, 3.2}, {-2.75, 17, 2.4}, {-2.1, 17.5, 3}, {1.0, 17, 2.2}}) { int u = (int) (r[1] * Math.cos(r[0])), v = (int) (r[1] * Math.sin(r[0])); double q = r[2]; for (int i = -4; i <= 4; i++) for (int l = -4; l <= 4; l++) for (int y = 0; y < 3; y++) if (Math.hypot(Math.hypot(i, l), y * 1.35) < q) a.set(u + i, y, v + l, Math.hypot(Math.hypot(i, l), (y + 1) * 1.35) < q ? Blocks.DIRT.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState()); int f = u > 0 ? -1 : 1, e = u + f * ((int) q + 2); a.set(e, 0, v, "panseok"); if (k0 % 3 != 1) a.set(e, 1, v, "gidan_moss"); if (k0 % 2 == 0) a.prop(e + f, 0, v, "hyangro", f > 0 ? 3 : 1); k0++; }
+        for (int v = -18; v <= 18; v += 6) { int u = (int) Math.round(-2.5 * Math.sin(v / 6.0)); if (Math.abs(v) > 11) { a.prop(u - 4, 0, v, "gitbal_juk", 0); a.prop(u + 4, 0, v, "gitbal_juk", 0); } } a.prop(7, 0, 17, "seokdeung", 0); a.prop(-7, 0, -18, "seokdeung", 0); mark("boss.sangyeo", c[0], c[1], c[2]); footpath(c[0], c[2] + 22);
+        // 통나무 울을 두른 기마대 진영
+        c = plain(60, 150, 23, 120, (u, v, d) -> d > 22.5 ? null : Math.abs(d - 11) < .9 || Math.abs(d - 13.6) < .8 || Math.abs(u) < 2.5 && v > 11 ? mud : nz(u, v, 78) < .22 ? path : nz(u, v, 78) < .3 ? root : soil);
+        for (int k = 0; k < 150; k++) { double t = k * Math.PI / 75; int u = (int) Math.round(22 * Math.cos(t)), v = (int) Math.round(22 * Math.sin(t)); if (v > 19 && Math.abs(u) < 5) continue; int h = 3 + Math.floorMod(u * 3 + v * 5, 3) / 2; for (int y = -3; y < h; y++) a.set(u, y, v, "gidung_old"); if (Math.floorMod(u + v, 7) == 0) a.set(u, h, v, "maru_old_slab"); }
+        for (int q = -1; q <= 1; q += 2) { for (int y = 0; y < 6; y++) a.set(q * 5, y, 22, "gidung_old"); a.prop(q * 7, 0, 18, "gitbal_mu", 0); a.prop(q * 4, 0, 19, "hwaro", 0); } for (int u = -5; u <= 5; u++) a.set(u, 6, 22, "maru_old");
+        for (int[] r : new int[][]{{-14, -10, 3, 4}, {-5, -17, 4, 3}, {6, -17, 4, 3}, {16, 3, 3, 4}}) { for (int i = 1 - r[2]; i < r[2]; i++) for (int l = 1 - r[3]; l < r[3]; l++) { boolean eu = Math.abs(i) == r[2] - 1, ev = Math.abs(l) == r[3] - 1; if (!eu && !ev || (r[2] > r[3] ? l == r[3] - 1 && Math.abs(i) < 2 : i == (r[0] < 0 ? r[2] - 1 : 1 - r[2]) && Math.abs(l) < 2)) continue; for (int y = 0; y < 3; y++) a.set(r[0] + i, y, r[1] + l, eu && ev ? "gidung_old" : "panja"); } a.roof("choga", Shape.GABLE, r[0], r[1], r[2] + 1, r[3] + 1, 2.9, 1.1, 0, 0, 0); }
+        for (int u = 12; u <= 16; u++) for (int v = -14; v <= -10; v++) { boolean e = (u == 12 || u == 16) && (v == -14 || v == -10); if (e) for (int y = 0; y < 9; y++) a.set(u, y, v, "gidung_old"); a.set(u, 6, v, "maru_old"); } a.roof("choga", Shape.HIP, 14, -12, 3, 3, 9, .8, 0, 0, 0); a.prop(14, 7, -12, "buk", 0);
+        a.prop(-17, 0, 0, "geomga", 3); a.prop(-17, 0, 3, "geomga", 3); a.prop(-17, 0, 7, "jimjak", 0); a.prop(-16, 0, 9, "gwejjak", 0); a.prop(0, 0, -14, "hwaro", 0); a.prop(12, 0, 14, "suremae", 2); a.prop(1, 0, -19, "gitbal_mu", 0); mark("boss.macheonung", c[0], c[1], c[2]); footpath(c[0], c[2] + 26);
+    }
     /** 귀문혈: 구덩이로 드는 문과 노인이 앉은 자리. 안쪽은 다른 차원이다. */
     void maw() {
         frame(null); gate(336, 532, 1, 5, "gwimun", true); ring(330, 548, 5, "bakseok_moss"); npcAt("noin", 330, 548); yongseok("gwihyeol", 324, 524, 1); at(330, top(330, 548), 548, 0);
@@ -286,7 +322,19 @@ public final class Architect {
                 if (d > R - .5) for (int y = 0; y < 11; y++) a.set(u, y, v, y < 2 ? "gidan" : y == 2 || y == 8 ? "panja_red" : (Math.abs(u) + Math.abs(v)) % 7 == 0 || y > 8 ? "panja" : "hoe"); }
             for (int k = 0; k < 8; k++) { double t = Math.PI / 4 * k + Math.PI / 8; int u = (int) Math.round(16.5 * Math.cos(t)), v = (int) Math.round(16.5 * Math.sin(t)); for (int y = 0; y <= 10; y++) a.set(u, y, v, "gidung_red" + (y == 0 ? "_cho" : y == 10 ? "_gong" : "")); int lu = (int) Math.round(12 * Math.cos(t)), lv = (int) Math.round(12 * Math.sin(t)); a.prop(lu, 10, lv, "deungrong_red", 0); a.prop((int) Math.round(18.5 * Math.cos(t + .39)), 0, (int) Math.round(18.5 * Math.sin(t + .39)), k % 2 == 0 ? "seokdeung" : "hyangro", 0); }
             a.prop(0, 10, 0, "deungrong_blue", 0); }
+        for (int s = 0; s < 8; s++) village(bp, a, s * 256 + 8, kr.guryong.game.Deep.Z);
         Arch.joinColumns(bp);
         return bp;
+    }
+    /** 우물 밑 잠긴 마을: 이끼 낀 우물 벽 안에 반쯤 묻힌 집과 등을 단 뗏목. */
+    static void village(Blueprint bp, Arch a, int cx, int cz) {
+        int W = kr.guryong.game.Deep.WALL, D = kr.guryong.game.Deep.DECK; a.at(cx, 64, cz, 0);
+        for (int u = -W - 3; u <= W + 3; u++) for (int v = -W - 3; v <= W + 3; v++) { double d = Math.hypot(u, v); if (d > W + 2.6) continue; double n = Noise.patch(u + 500, v + 500, 80); for (int y = -5; y < 0; y++) a.set(u, y, v, y < -1 ? b("gidan_moss") : n < .3 ? Blocks.MUD.defaultBlockState() : n < .5 ? Blocks.CLAY.defaultBlockState() : n < .72 ? b("bakseok_moss") : Blocks.GRAVEL.defaultBlockState());
+            if (d >= W) for (int y = 0; y < 26; y++) a.set(u, y, v, y % 7 == 6 ? "panseok_moss" : y < 17 || (Math.abs(u) * 7 + Math.abs(v) * 3 + y) % 11 > 2 ? "gidan_moss" : "gidan"); }
+        for (int k = 0; k < 5; k++) { double t = -Math.PI / 2 + (k + .5) * Math.PI * 2 / 5; int x = (int) Math.round(20 * Math.cos(t)), z = (int) Math.round(20 * Math.sin(t)); a.at(cx + x, 61 + k % 2, cz + z, k % 2); Spec s = spec("잠긴 집" + k).size(2, 1, 3, 3).ruin(.1 + .04 * k).ov(2).porch(false).plat(0).shape(k % 2 == 0 ? Shape.PALJAK : Shape.GABLE).steep(.9 + .1 * k, .4); s.roof = k % 2 == 0 ? "giwa_moss" : "choga"; a.story(s, 0, 3, 2, 0, true); a.roof(s.roof, s.shape, 0, 0, 5, 4, 3.9, 1.1, .4, 0, .1); }
+        for (int[] r : kr.guryong.game.Deep.RAFT) { a.at(cx + r[0], 64, cz + r[1], 0); for (int u = -3; u <= 3; u++) for (int v = -2; v <= 2; v++) { for (int y = 0; y < 12; y++) a.set(u, y, v, AIR); a.set(u, D - 1, v, "maru_old"); if (Math.abs(u) == 3 && Math.abs(v) == 2) a.set(u, 0, v, "gidung_old"); }
+            int su = Integer.signum(-r[0]), sv = r[0] == 0 ? 1 : 0; for (int w = -1; w <= 1; w++) for (int q = 0; q < 2; q++) { int u = su != 0 ? su * (4 + q) : w, v = su != 0 ? w : 3 + q; if (q == 0) { a.set(u, 0, v, "maru_old"); a.set(u, 1, v, "maru_old_slab"); } else a.set(u, 0, v, "maru_old_slab"); }
+            a.set(0, D, 0, "gidung_old"); a.set(0, D + 1, 0, "gidung_old"); a.prop(0, D + 2, 0, "deungrong_old", 0); }
+        a.at(cx, 64, cz, 0);
     }
 }
