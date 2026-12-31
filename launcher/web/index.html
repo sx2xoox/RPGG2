@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>구룡강호</title>
+<link rel="icon" href="seal.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section class="view" aria-hidden="true"><h1>구룡강호</h1><p>강물이 줄고 있다.<br>표두는 돌아오지 않았다.</p></section>
+  <section class="desk">
+    <dl>
+      <div><dt>서버</dt><dd id="server">살피는 중</dd></div>
+      <div><dt>버전</dt><dd id="version"></dd></div>
+    </dl>
+    <form id="form">
+      <label for="addr">서버 주소</label>
+      <input id="addr" autocomplete="off" spellcheck="false" placeholder="비워 두면 혼자 하기">
+      <label for="mem">메모리 <output id="memv" for="mem"></output></label>
+      <input id="mem" type="range" min="3" max="10" step="1">
+    </form>
+    <p id="say" role="status"></p>
+    <button id="go" type="button">강호로</button>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+@font-face { font-family: Hahmlet; src: url(hahmlet.woff2) format("woff2"); font-weight: 100 900; }
+:root { --ink: #221d18; --dim: #6f6353; --paper: #e9dfc9; --line: #b9aa8b; --jade: #3f6f62; --seal: #a3302a; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { font: 500 16px/1.6 Hahmlet, serif; color: var(--ink); background: var(--paper) url(paper.jpg); user-select: none; overflow: hidden; }
+main { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 350px; }
+.view { position: relative; background: url(view.jpg) 42% 50% / cover; color: #f4ecda; }
+.view::after { content: ""; position: absolute; inset: 0 -1px 0 auto; width: 42px; background: url(edge.png) right / 100% 100%; }
+.view::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #14100ccc, #14100c00 62%); }
+h1 { position: absolute; z-index: 1; left: 44px; top: 40px; writing-mode: vertical-rl; text-orientation: upright; font-size: 74px; font-weight: 800; line-height: 1; letter-spacing: -.32em; }
+.view p { position: absolute; z-index: 1; left: 46px; bottom: 38px; font-size: 17px; }
+.desk { padding: 44px 34px 34px; display: flex; flex-direction: column; }
+dl { border-top: 2px solid var(--ink); }
+dl div { display: flex; justify-content: space-between; padding: 9px 2px; border-bottom: 1px solid var(--line); }
+dt { color: var(--dim); }
+dd { font-weight: 700; }
+dd.on { color: var(--jade); }
+form { margin-top: 30px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+label { display: flex; justify-content: space-between; color: var(--dim); font-size: 15px; }
+#mem { margin-bottom: 0; width: 100%; accent-color: var(--jade); height: 26px; }
+#addr { width: 100%; font: inherit; color: inherit; background: #f6efdf; border: 1px solid var(--line); border-bottom: 2px solid var(--ink); padding: 9px 11px; margin-bottom: 14px; border-radius: 0; user-select: text; }
+#addr::placeholder { color: #756a5a; }
+#addr:focus-visible, #mem:focus-visible, button:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
+#say { margin-top: auto; min-height: 3.2em; padding-bottom: 12px; font-size: 15px; color: var(--dim); }
+#say.bad { color: var(--seal); }
+button { font: 800 27px/1 Hahmlet, serif; color: #f7ecd8; background: var(--seal); border: 0; height: 66px; cursor: pointer; box-shadow: inset 0 0 0 3px var(--seal), inset 0 0 0 4px #f7ecd8aa; }
+button:hover { background: #8c2722; }
+button:active { transform: translateY(1px); }
+button:disabled { background: #7d6a5c; cursor: default; }
+@media (max-width: 760px) { main { grid-template-columns: 1fr; grid-template-rows: 170px 1fr; } h1 { writing-mode: horizontal-tb; font-size: 46px; top: 26px; left: 26px; } .view p, .view::after { display: none; } .desk { padding: 24px; overflow: auto; } body { overflow: auto; } }

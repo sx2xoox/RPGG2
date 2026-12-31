@@ -5,4 +5,4 @@ pluginManagement {
     }
 }
 rootProject.name = 'guryong'
-include 'mod', 'launcher'
+include 'mod'
