@@ -7,7 +7,7 @@ class Mat2(Mat):
     def __init__(s,c,kind='cloth',c2=None,cut=0,line=None,**k): super().__init__(c,kind,c2,**k); s.cut,s.line=cut,line
     def tones(s,f,w,h,seed):
         k=s.kind; flat=f in('up','down')
-        if k not in('lamel','thatch','feather','ice','leather','bone','plate','bark','ring'): return super().tones(f,w,h,seed)
+        if k not in('lamel','thatch','feather','ice','leather','bone','plate','bark','ring','straw'): return super().tones(f,w,h,seed)
         I=[[2]*h for _ in range(w)]
         for x in range(w):
             for y in range(h):
@@ -15,6 +15,7 @@ class Mat2(Mat):
                     o=(y//5%2)*2; cx=(x+o)%4; cy=y%5; I[x][y]=0 if cx==3 or cy==4 else 3 if cy==0 else 1 if cx==2 else 2
                 elif k=='thatch':
                     q=(x*5+seed)%7; I[x][y]=(2,3,1,2,2,0,3)[q] if (y+q*3)%11>1 else 1
+                elif k=='straw': I[x][y]=(2,2,3,3,2,2,1,1)[(x+(y//9)*2+seed)%8]
                 elif k=='feather':
                     I[x][y]=3 if w>2 and x==w//2 else 1 if x in(0,w-1) and w>2 else 2
                     if h>6 and y%5==4 and x!=w//2: I[x][y]=1
@@ -232,7 +233,7 @@ def man(n,skin=SKIN,robe='#6b5a41',trim='#3c3226',sash='#7a3b22',pants='#4b4334'
             if tasset:
                 t=C(armor,ak,line=ed); r.box(l,(x*(W/4+.6),24-tasset/2,-D/2-1.9),(W/2-.6,tasset,1.6),t,rot=(-9,0,0)); r.box(l,(x*(W/2+2.4),24-tasset/2,0),(1.6,tasset,D+1),t,rot=(0,0,x*-10)); r.box(l,(x*(W/4+.6),24-tasset/2,D/2+1.9),(W/2-.6,tasset,1.6),t,rot=(9,0,0))
     if not legs: r.loft('hip',[(4-hover*.3,3.4,W*.62,D*.8,2),(12,1.4,W*.9,D+1,3),(24.6,0,W,D+.8,2.6)],C(robe,'cloth',cut=9,deco=deco),caps=False)
-    wx=-(W/2+3.4); r.wx=wx; r.wl=-wx; r.bone('weapon','foreR',(wx,22.6,0)).bone('weaponL','foreL',(-wx,22.6,0)); r.W,r.D=W,D
+    wx=-(W/2+3.4); r.wx=wx; r.wl=-wx; r.bone('weapon','foreR',(wx,22.6,0)).bone('weaponL','foreL',(-wx,22.6,0)); r.W,r.D,r.big=W,D,big
     if extra: extra(r)
     r.anims=anims or manim(hold,hover,**anim)
     if hover: lift(r,hover)

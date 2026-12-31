@@ -6,7 +6,7 @@ RIGDIR='mod/src/main/resources/assets/guryong/rigs'
 class Mat:
     """면을 칠하는 재질. 먼저 칸마다 명암 단계(0 그늘 … 3 밝음)를 정하고, 마지막에 네 단계 색으로 바꾼다."""
     def __init__(s,c,kind='cloth',c2=None,hem=None,front=None,back=None,top=None,sides=None,deco=None): s.c,s.kind,s.c2,s.hem,s.front,s.back,s.top,s.sides,s.deco=c,kind,c2 or mul(c,.72),hem,front,back,top,sides,deco
-    soft=False
+    soft=False; mild=1
     def tones(s,f,w,h,seed):
         k=s.kind; I=[[2]*h for _ in range(w)]; flat=f in('up','down')
         def put(x,y,v):
@@ -66,7 +66,7 @@ class Mat:
         return I
     def face(s,f,w,h,seed):
         w,h=max(1,w),max(1,h); im=Image.new('RGBA',(w,h)); p=im.load(); sd={'up':1.1,'down':.66,'north':1,'south':.94,'east':.88,'west':.88}[f]
-        soft={'paper':.6,'cloth':.85,'metal':1.1}.get(s.kind,1); R=[mul(c,sd) for c in ramp(s.c,soft)]
+        soft={'paper':.6,'cloth':.85,'metal':1.1}.get(s.kind,1)*s.mild; R=[mul(c,sd) for c in ramp(s.c,soft)]
         if s.kind=='lava':
             C,at=cells(w,h,7,seed,False)
             for x in range(w):

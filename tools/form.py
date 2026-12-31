@@ -22,6 +22,10 @@ def tidy(im):
         if not hit: break
         for x,y,c in hit: p[x,y]=c
     return im
+def shown(b,st):
+    """뼈 이름 끝의 @a-b를 보고 이 단계에 보이는지 가린다."""
+    if '@' not in b: return True
+    a,_,z=b.split('@')[1].partition('-'); return int(a)<=st<=int(z or 99)
 def unit(v): n=np.linalg.norm(v); return v/n if n>1e-9 else v
 class Form(Rig):
     def __init__(s,name,scale=1.0): super().__init__(name,scale); s.q=[]; s.root()
@@ -116,7 +120,7 @@ class Form(Rig):
         uniq={}; 
         for i,q in enumerate(s.q): uniq.setdefault((q[4].size,q[4].tobytes()),[]).append(i)
         items=sorted(uniq.values(),key=lambda v:(-s.q[v[0]][4].size[1],-s.q[v[0]][4].size[0]))
-        for W,H in ((64,64),(128,64),(128,128),(256,128),(256,256),(512,256),(512,512)):
+        for W,H in ((64,64),(128,64),(128,128),(256,128),(256,256),(512,256),(512,512),(1024,512),(1024,1024)):
             x=y=row=0; pos={}; ok=True
             for v in items:
                 w,h=s.q[v[0]][4].size
@@ -148,7 +152,7 @@ class Form(Rig):
                 if i==len(k)-1 or t<k[i+1][0]:
                     A=(list(k[i])+[0]*6)[:7]; B=(list(k[min(i+1,len(k)-1)])+[0]*6)[:7]; q=0 if B[0]<=A[0] else max(0,(t-A[0])/(B[0]-A[0])); o[b]=[A[j]+(B[j]-A[j])*q for j in range(1,7)]; break
         return o
-    def view(s,size=260,yaw=28,pitch=12,pose=None,unit=None,bg=(242,238,228)):
+    def view(s,size=260,yaw=28,pitch=12,pose=None,unit=None,bg=(242,238,228),stage=1):
         M={}
         def mat(n):
             if n in M: return M[n]
@@ -158,7 +162,10 @@ class Form(Rig):
             if b['p']: pr,pt=mat(b['p']); loc=(pr@loc[0],pr@loc[1]+pt)
             M[n]=loc; return loc
         a=math.radians(yaw+180); e=math.radians(pitch); C=np.array([[1,0,0],[0,math.cos(e),-math.sin(e)],[0,math.sin(e),math.cos(e)]])@np.array([[math.cos(a),0,math.sin(a)],[0,1,0],[-math.sin(a),0,math.cos(a)]]); quads=[]
-        for i,q in enumerate(s.q): r,t=mat(q[0]); quads.append((*[C@(r@q[j]+t) for j in(1,2,3)],q[4],q[5]))
+        def vis(n): return shown(n,stage) and (not s.bones[n]['p'] or vis(s.bones[n]['p']))
+        for i,q in enumerate(s.q):
+            if not vis(q[0]): continue
+            r,t=mat(q[0]); quads.append((*[C@(r@q[j]+t) for j in(1,2,3)],q[4],q[5]))
         A=np.array([q[0] for q in quads]+[q[1] for q in quads]+[q[2] for q in quads]); lo,hi=A.min(0),A.max(0); k=unit or size*.92/max(hi[0]-lo[0],hi[1]-lo[1]); cx=(lo[0]+hi[0])/2; cy=(lo[1]+hi[1])/2; out=np.zeros((size,size,3))+bg; zb=np.full((size,size),-1e9)
         for tl,tr,bl,im,g in quads:
             ex,ey=tr-tl,bl-tl; nz=ex[0]*ey[1]-ex[1]*ey[0]
