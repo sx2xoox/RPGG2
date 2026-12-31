@@ -2,7 +2,7 @@
 import json, os, re, sys
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H)
 from story_kit import *
-CH=['','젖은 인감','대숲의 돌','성문 안쪽','물이 길을 잃은 곳','붉은 골짜기의 장부','빈 절','눈 고개','물이 돌아오는 날','표두가 된 막내']
+CH=['','젖은 인감','대숲의 돌','성문 안쪽','물이 길을 잃은 곳','붉은 골짜기의 장부','빈 절','눈 고개','물이 돌아오는 날','표두가 된 막내','우물에 비친 것','낮에만 나오는 사람','이름을 새기는 날']
 
 # ───────── 사람들
 npc('dallae','달래','주막집 딸','idle',['다리는 좀 괜찮아? 어제는 절뚝거리더니.',['오늘 물때가 또 늦네.','강이 이렇게 얕은 건 처음 봐.'],'밥은 먹고 다녀. 엄마가 네 몫까지 해 놨어.'])
@@ -134,8 +134,8 @@ S('HEUKCHEOL','jang_heukcheol','밥값',['신입! 밥 먹었으면 일해야지!
 S('BAEKRYEON','jang_baekryeon','떡 나르기',['새 식구가 오셨으니 떡을 쪘습니다. 그런데 나비 떼가 종이인 줄 알고 떡을 덮쳤지 뭡니까.','때려도 됩니다. 떡값이 비쌉니다.'],[kill('jijeonnabi',10,'지전나비떼를 흩는다'),talk('jang_baekryeon','고생하셨습니다. 떡은… 네, 다 식었군요.','식은 떡도 나누면 덜 딱딱합니다. 이상하게도요.',hint='주지에게 돌아간다')],'손바닥',['늪마을에서 사람이 왔습니다. 열이 나는 아이가 여럿이랍니다.','영지가 넉넉하면 좋겠습니다. 여덟이면 온 마을이 한 사발씩 마십니다.'],[get('yeongji',8,'영지를 캔다'),give('jang_baekryeon','yeongji',8,'고맙습니다. 제가 직접 달이겠습니다. 불 조절은 자신 있습니다.','이 권갑은 제 스승 것입니다. 저는 한 번도 못 쓰고 닦기만 했습니다.',hint='주지에게 영지를 준다')])
 S('BIYEON','jang_biyeon','뒤에 있었는데',['첫 일이야. 간단해.','도적 궁수들 화살통 좀 비워 와. 앞에서 가면 재미없으니까 뒤로.','들켰으면 들켰다고 말해. 거짓말은 티 나.'],[kill('gungsu',8,'도적 궁수를 물리친다'),talk('jang_biyeon','몇 번 들켰어?','나|…두 번이요.','솔직하네. 나는 첫날 다섯 번 들켰어. 비밀이야.',hint='각주에게 돌아간다')],'돌려받을 물건',['여우가 내 비녀를 물고 갔어. 비싼 건 아닌데, 엄마 거야.','열 마리쯤 잡으면 하나는 갖고 있겠지.'],[kill('hongyeopho',10,'홍엽여우를 쫓는다'),talk('jang_biyeon','…있었네.','고맙다는 말은 잘 못해. 대신 이거 가져. 날 새로 갈았어.',hint='각주에게 돌아간다')])
 S('HYEONEUM','jang_hyeoneum','반 박 늦은 발',['당신 발소리가 신경 쓰여서 곡을 못 쓰겠어요. 왼발이 반 박 늦다니까요.','등롱귀가 흔들리는 박자에 맞춰 걸어 보세요. 네 걸음에 한 번. 그러다 잡아도 되고요.'],[kill('deungronggwi',7,'등롱귀를 끈다'),talk('jang_hyeoneum','걸어 보세요. …음. 이제 오른발이 빠르네요.','괜찮아요. 그것도 곡이 돼요.',hint='곡주에게 돌아간다')],'끊어진 줄',['줄이 끊어졌어요. 여우털이 제일 좋은데, 그건 붓쟁이들이 다 사 가고.','다섯 가닥만요. 소리가 달라지는 걸 들려 드릴게요.'],[get('teol',5,'여우 꼬리털을 모은다'),give('jang_hyeoneum','teol',5,'잠깐만요. …들려요?','나|아까보다 조용해졌어요.','맞아요. 그게 좋아진 거예요. 이 금은 당신이 쓰세요.',hint='곡주에게 꼬리털을 준다')])
-import story_more
-MAIN='m1_1 m1_2 m1_3 m1_3b m1_4 m1_4b m1_5 m2_1 m2_1b m2_2 m2_2b m3_1 m3_1b m3_2 m3_3 m3_3b m4_1 m4_1b m4_2 m4_2b m5_1 m5_1b m5_2 m5_2b m6_1 m6_1b m6_2 m6_2b m7_1 m7_1b m7_1c m7_2 m8_1 m8_1b m8_2 m9_1 m9_2 m9_3 m9_4 m9_5'.split()
+import story_more, story_late
+MAIN='m1_1 m1_2 m1_3 m1_3b m1_4 m1_4b m1_5 m2_1 m2_1b m2_2 m2_2b m3_1 m3_1b m3_2 m3_3 m3_3b m4_1 m4_1b m4_2 m4_2b m5_1 m5_1b m5_2 m5_2b m6_1 m6_1b m6_2 m6_2b m7_1 m7_1b m7_1c m7_2 m8_1 m8_1b m8_2 m9_1 m9_2 m9_3 m9_4 m9_5 m10_1 m10_2 m10_3 m11_1 m11_2 m11_3 m12_1 m12_2 m12_3 m12_4 m12_5'.split()
 by={x['id']:x for x in Q}; assert sorted(MAIN)==sorted(k for k in by if by[k]['kind']=='main')
 for a,b in zip(MAIN,MAIN[1:]): by[b]['need']=[a]; assert by[a]['lv']<=by[b]['lv'],b
 for x in Q: x['xp']=round(x['xp']*(1 if x['lv']<4 else .62 if x['kind']=='main' else .36),2)   # 곁가지까지 다 해도 이야기보다 두세 단계만 앞선다
@@ -155,6 +155,9 @@ if __name__=='__main__':
     for k,v in N.items():
         for g in v['idle']: lines+=[('말',k,t) for t in g]
     lines+=[('마을','town',t) for t in TOWN]
+    for p in story_late.P:
+        lines+=[('민원',p['who'],p['text']),('민원',p['who'],p['done'])]; len(p['text'])>52 and err.append('민원이 길다 '+p['text'])
+        p['t']!='do' and f'd("{p["a"]}"' not in mobs and err.append('민원 몹 '+p['a'])
     BAD=r'운명|각성|선택받은|어둠의 힘|진정한 힘|그대여|후후|크크|훗|것이었다|것이다\.|하였다|당신의 여정|모험가|용사|에게 있어|에 의해|로부터의|하는 것을 멈추|나의 이름은|나쁜 소식|—|\.\.\.|그것은 |이것은 '
     for q_,w,t in lines:
         b=t.split('|')[-1]; m=re.search(BAD,b); m and err.append(f'슬롭({m[0]}) {q_}/{w}: {b}'); len(b)>78 and err.append(f'길다({len(b)}) {q_}: {b}')
@@ -168,5 +171,5 @@ if __name__=='__main__':
     for w,e in ends.items():
         for z in set(e):
             if len(e)>=8 and e.count(z)/len(e)>(.9 if z=='니다' else .4): err.append(f'말끝이 똑같다 {w}: {z} {e.count(z)}/{len(e)}')
-    json.dump(dict(chapters=CH,npcs=N,quests=Q,town=TOWN),open(root+'/mod/src/main/resources/guryong/story.json','w'),ensure_ascii=False,separators=(',',':'))
+    json.dump(dict(chapters=CH,npcs=N,quests=Q,town=TOWN,pets=story_late.P),open(root+'/mod/src/main/resources/guryong/story.json','w'),ensure_ascii=False,separators=(',',':'))
     print(f'의뢰 {len(Q)}(본편 {sum(x["kind"]=="main" for x in Q)}) 인물 {len(N)} 대사 {len(lines)}'); print('\n'.join(err) or '검사 통과'); sys.exit(bool(err))

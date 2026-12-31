@@ -19,6 +19,12 @@ public final class Mobs {
         Def boss(int lv, String title, String intro, String p2, String p3, String outro) { boss = true; level = lv; this.title = title; this.intro = intro; phase2 = p2; phase3 = p3; this.outro = outro; mark = "boss." + id; sight = 26; xp = 34; return this; } }
     public static final Map<String, Def> ALL = new LinkedHashMap<>(); static Def d(String id, String ko) { Def x = new Def(id, ko); ALL.put(id, x); return x; } public static Def of(String id) { return ALL.get(id); }
     static Atk k(String id, String anim, int wind, int len) { return new Atk(id, anim, wind, len); }
+    /** 물그림자가 단계에 따라 덧붙여 쓰는 공격. */
+    public static List<Atk> water(int stage) {
+        List<Atk> l = new ArrayList<>(); if (stage >= 2) l.add(k("w_geyser", "roar", 24, 54).many(0, 7, 4, TARGET, 24, 3, .85, .3).at(0, 26, 13).w(12).eff("pool", 3).eff("slow", .6));
+        if (stage >= 3) l.add(k("w_cross", "overhead", 26, 44).many(0, 0, 4, LINE, 18, 3, 1.15, .6).at(0, 18, 12).w(12).eff("turn", 90));
+        if (stage >= 6) l.add(k("w_tide", "roar", 30, 74).hit(0, CIRCLE, 6, 0, 1.3, .8).hit(20, CIRCLE, 19, 6, 1.3, .6).at(0, 20, 18).w(13).eff("ring", 1).say("안쪽부터 덮는다. 나갔다가 다시 들어와라.")); return l;
+    }
     static {
         Foes.load();
         d("gwakchil", "곽칠").boss(7, "대숲 산채 두목", "산채에 제 발로 들어온 놈은 오랜만이구나.", "술기운이 이제 도는군. 얘들아, 나와라!", "", "표행은… 우리가 턴 게 아니야. 돈 받고 길만 비켜 줬다고.").stat(38, 1.15, 1.2, .27, 240).size(1.2, 2.7).rest(16).drop("cheolsim", 1, 1, 2).drop("cheol", 1, 4, 8)

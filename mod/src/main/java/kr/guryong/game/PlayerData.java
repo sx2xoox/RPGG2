@@ -12,6 +12,8 @@ public final class PlayerData {
     public LinkedHashMap<String, Integer> active = new LinkedHashMap<>(); public HashMap<String, Integer> prog = new HashMap<>(); public TreeSet<String> done = new TreeSet<>(); public String track = "";
     public EnumMap<Craft.Job, int[]> jobs = new EnumMap<>(Craft.Job.class); public Craft.Job mainJob; public TreeSet<String> yong = new TreeSet<>(); public String lastYong = "cheongha"; public TreeSet<String> seen = new TreeSet<>(); public TreeMap<String, Integer> kills = new TreeMap<>();
     public int towerBest, pyo, jobDay, riftDay; public long day; public String pyoTo = ""; public int pyoPay; public LinkedHashMap<String, Long> buffs = new LinkedHashMap<>(); public double hp = -1, qi = 100; public long played; public int deaths, extracted;
+    /** 만렙 뒤의 것: 물그림자 단계, 하루 몫, 이 주에 오른 탑, 귀문곡 겹, 민원. */
+    public TreeMap<String, Integer> shade = new TreeMap<>(); public int shades, share, weekTop, layer, riftLayer, insight, petDone; public long shareDay, week, petDay; public TreeSet<Integer> weekGot = new TreeSet<>(); public List<Integer> riftTwist = new ArrayList<>(); public LinkedHashMap<String, Integer> pets = new LinkedHashMap<>();
     public static final int BAG = 60;
     public int count(String i) { return items.getOrDefault(i, 0); }
     public void add(String i, int n) { items.merge(i, n, Integer::sum); if (items.get(i) <= 0) items.remove(i); }
