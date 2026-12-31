@@ -69,7 +69,7 @@ final class Flora {
     /** 채집물. 지역마다 나는 것이 다르다. */
     static BlockState node(Region g, int x, int z, double slope) {
         double k = rnd(x, z, 130); if (k > .0032) return null; int s = hash(x, z, 131) & 7; boolean rock = slope > 3 || s < 2;
-        String id = switch (g) { case CHEONGHA -> null; case DEULPAN, TAPGOL -> rock ? "gwang_cheol" : "yakcho_dangui"; case JUKRIM -> rock ? "gwang_cheol" : s > 5 ? "yakcho_yeongji" : "yakcho_dangui"; case HONGYEOP -> rock ? "gwang_cheongdong" : s > 5 ? "yakcho_hongsam" : "yakcho_dangui"; case UNMONG -> rock ? "gwang_cheongdong" : "yakcho_yeongji"; case MUYEONG -> rock ? "gwang_cheongdong" : s > 4 ? "yakcho_hongsam" : "yakcho_yeongji"; case BUKSEOL -> rock ? "gwang_hanok" : "yakcho_seolcho"; case HEUKRYONG -> rock ? "gwang_heuk" : "yakcho_seolcho"; case GWIMUN -> rock ? "gwang_heuk" : "yakcho_gwihwa"; };
+        String id = switch (g) { case CHEONGHA -> null; case DEULPAN, TAPGOL, NAKAN -> rock ? "gwang_cheol" : "yakcho_dangui"; case JUKRIM -> rock ? "gwang_cheol" : s > 5 ? "yakcho_yeongji" : "yakcho_dangui"; case HONGYEOP -> rock ? "gwang_cheongdong" : s > 5 ? "yakcho_hongsam" : "yakcho_dangui"; case UNMONG -> rock ? "gwang_cheongdong" : "yakcho_yeongji"; case MUYEONG -> rock ? "gwang_cheongdong" : s > 4 ? "yakcho_hongsam" : "yakcho_yeongji"; case BUKSEOL -> rock ? "gwang_hanok" : "yakcho_seolcho"; case HEUKRYONG -> rock ? "gwang_heuk" : "yakcho_seolcho"; case GWIMUN -> rock ? "gwang_heuk" : "yakcho_gwihwa"; };
         if (id == null) return null; BlockState b = b(id); return b.hasProperty(GBlocks.Prop.FACING) ? b.setValue(GBlocks.Prop.FACING, Direction.from2DDataValue(s & 3)) : b;
     }
 }
