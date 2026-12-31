@@ -6,6 +6,7 @@ RIGDIR='mod/src/main/resources/assets/guryong/rigs'
 class Mat:
     """면을 칠하는 재질. 먼저 칸마다 명암 단계(0 그늘 … 3 밝음)를 정하고, 마지막에 네 단계 색으로 바꾼다."""
     def __init__(s,c,kind='cloth',c2=None,hem=None,front=None,back=None,top=None,sides=None,deco=None): s.c,s.kind,s.c2,s.hem,s.front,s.back,s.top,s.sides,s.deco=c,kind,c2 or mul(c,.72),hem,front,back,top,sides,deco
+    soft=False
     def tones(s,f,w,h,seed):
         k=s.kind; I=[[2]*h for _ in range(w)]; flat=f in('up','down')
         def put(x,y,v):
@@ -57,7 +58,7 @@ class Mat:
             for y in range(h):
                 for x in range(w):
                     o=(y//4%2)*3; cx=(x+o)%6; cy=y%4; I[x][y]=3 if cy==0 and 1<=cx<=4 else 1 if cx in(0,5) or cy==3 else 2
-        if k!='lava':                                            # 덩어리 명암: 윗단은 밝고 밑단·모서리는 어둡다
+        if k!='lava' and not s.soft:                                            # 덩어리 명암: 윗단은 밝고 밑단·모서리는 어둡다
             for x in range(w):
                 for y in range(h):
                     if not flat and h>5 and y>=h-max(1,h//7) or w>5 and x==w-1: I[x][y]=max(0,I[x][y]-1)

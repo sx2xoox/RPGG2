@@ -62,7 +62,7 @@ public class GMob extends PathfinderMob {
     double sp() { return (slowT > 0 ? .5 : 1) * (phase == 3 ? 1.15 : 1); }
     void move(double d) {
         double keep = 0; for (Atk a : def.atks) keep = Math.max(keep, a.e("keep")); boolean crowd = !def.boss && Combat.tokens(target, this) >= 3;
-        if (keep > 0 && d < keep * .55 && phase == 1) { Vec3 away = position().subtract(target.position()).normalize().scale(5).add(position()); getNavigation().moveTo(away.x, away.y, away.z, sp()); }
+        if (keep > 0 && d < keep * .55 && (phase == 1 || !def.boss)) { Vec3 away = position().subtract(target.position()).normalize().scale(5).add(position()); getNavigation().moveTo(away.x, away.y, away.z, sp()); }
         else if (crowd && d < 6 || keep > 0 && d < keep && noSee == 0) { double a = Math.atan2(getZ() - target.getZ(), getX() - target.getX()) + (getId() % 2 == 0 ? .7 : -.7), r = keep > 0 ? keep : 5.5; getNavigation().moveTo(target.getX() + Math.cos(a) * r, target.getY(), target.getZ() + Math.sin(a) * r, .7 * sp()); }
         else if (d > 1.4) getNavigation().moveTo(target, sp() * (engaged && d > 6 ? 1.12 : 1)); else getNavigation().stop();
     }
@@ -74,7 +74,7 @@ public class GMob extends PathfinderMob {
     public Atk current() { return atk; } public int windLeft() { return atk == null ? -1 : wind() - atkT; }
     /** 공격 시작: 방향을 정하고 바닥에 예고를 그린다. */
     void begin(Atk a) {
-        atk = a; atkT = 0; chargeHit.clear(); cds.put(a.id, (int) (a.cd * (phase == 3 ? .8 : 1))); getNavigation().stop(); Vec3 tp = target.position(); lockPos = position(); lockYaw = Combat.yawTo(position(), tp); setYRot(lockYaw); yBodyRot = yHeadRot = lockYaw; int wind = wind();
+        if (a.e("blink") > 0) blink(); atk = a; atkT = 0; chargeHit.clear(); cds.put(a.id, (int) (a.cd * (phase == 3 ? .8 : 1))); getNavigation().stop(); Vec3 tp = target.position(); lockPos = position(); lockYaw = Combat.yawTo(position(), tp); setYRot(lockYaw); yBodyRot = yHeadRot = lockYaw; int wind = wind();
         spots = new Vec3[a.hits.size()]; ServerLevel l = (ServerLevel) level(); List<ServerPlayer> ps = new ArrayList<>(); for (ServerPlayer p : l.players()) if (Combat.targetable(p) && p.distanceTo(this) < 30) ps.add(p); if (ps.isEmpty()) ps.add(target);
         Net.at(this, "atk", wind, a.len, 0, a.hits.isEmpty() ? 0 : 1, 0, a.anim); if (!a.say.isEmpty()) Net.near(l, getX(), getY(), getZ(), 48, new Net.Fx("say", getId(), 0, 0, 0, 0, 0, 0, 0, 70, 0, a.say));
         for (int i = 0; i < spots.length; i++) {
@@ -88,22 +88,31 @@ public class GMob extends PathfinderMob {
     void runAttack(ServerLevel l) {
         Atk a = atk; int w = wind(), t = atkT++ - w; getNavigation().stop(); setYRot(lockYaw); yBodyRot = yHeadRot = lockYaw;
         if (t == 0) {
-            if (a.e("charge") > 0) { double s = a.e("charge"); chargeV(s); } if (a.e("leap") > 0 && spots.length > 0) { Vec3 v = spots[0].subtract(position()); double f = 7; setDeltaMovement(v.x / f, .42 + v.y * .06, v.z / f); needsSync = true; }
+            if (a.e("charge") != 0) { double s = a.e("charge"); chargeV(s); } if (a.e("leap") > 0 && spots.length > 0) { Vec3 v = spots[0].subtract(position()); double f = 7; setDeltaMovement(v.x / f, .42 + v.y * .06, v.z / f); needsSync = true; }
             if (a.e("taunt") > 0) { flag(TAUNT, true); tauntT = (int) (a.e("taunt") * 20); } if (a.e("heal") > 0 && (breakLeft > 0 || a.e("break") == 0)) { hp(hp() + (float) (maxHp() * a.e("heal"))); Net.at(this, "heal", 0, 0, 0, 0, 0x7fae5a, ""); }
             if (a.e("summon") > 0) for (int i = 0; i < a.e("summon"); i++) { double an = i * 6.28 / a.e("summon"); GMob m = Spawner.spawn(l, a.summon, Combat.ground(l, position().add(Math.cos(an) * 5, 1, Math.sin(an) * 5)), Math.max(1, lv() - 2), .6, false); if (m != null) { m.tag = "add:" + getId(); m.noLoot = true; m.leash = 60; m.target = target; m.engaged = true; } }
         }
         for (int i = 0; i < a.hits.size(); i++) if (a.hits.get(i).at() == t) strike(l, a, a.hits.get(i), i);
+        if (a.e("suicide") > 0 && !a.hits.isEmpty() && t >= a.hits.getLast().at()) { noLoot = true; entityData.set(HP, 0f); if (target != null) dealt.merge(target.getUUID(), 1.0, Double::sum); fall(target); return; }
         if (t >= a.len - a.wind) { atk = null; rest = def.idle + random.nextInt(14); if (phase == 3) rest /= 2; }
     }
+    /** 연기를 남기고 상대 등 뒤로 옮긴다. 설 자리가 없으면 그대로 있는다. */
+    void blink() { double r = Math.toRadians(target.getYRot()); Vec3 v = Combat.ground((ServerLevel) level(), target.position().add(Math.sin(r) * 2.4, 1, -Math.cos(r) * 2.4)); if (Math.abs(v.y - target.getY()) > 2.5 || !level().noCollision(this, getBoundingBox().move(v.subtract(position())).deflate(.05).move(0, .1, 0))) return; Net.at(this, "smoke", 0, 0, 0, 0, 0, ""); snapTo(v.x, v.y, v.z, getYRot(), 0); Net.near((ServerLevel) level(), v.x, v.y, v.z, 48, new Net.Fx("smoke", getId(), (float) v.x, (float) v.y, (float) v.z, 0, 0, 0, 0, 0, 0, "")); }
     void chargeV(double s) { double r = Math.toRadians(lockYaw); setDeltaMovement(-Math.sin(r) * s, .1, Math.cos(r) * s); needsSync = true; }
     void strike(ServerLevel l, Atk a, Hit h, int i) {
         double dmg = atkPower() * h.mult(); Vec3 o = a.e("leap") > 0 ? position() : spots[i];
-        if (h.shape() == Shape.SHOT) { int n = Math.max(1, a.hits.size()); float y = a.e("fan") > 0 ? lockYaw + (i - (n - 1) / 2f) * (float) a.e("fan") : target != null && i > 0 ? Combat.yawTo(position(), target.position()) : lockYaw; double dy = target == null ? 0 : Math.clamp((target.getY() + 1 - getY() - getBbHeight() * .6) / Math.max(3, distanceTo(target)), -.7, .7); Combat.bolt(l, this, null, position().add(0, getBbHeight() * .6, 0), y, dy, a.id.equals("arrow") ? 1.3 : .8, h.range(), h.wide(), dmg, h, a.eff, def.id); return; }
+        if (h.shape() == Shape.SHOT) { int n = Math.max(1, a.hits.size()); float y = a.e("fan") > 0 ? lockYaw + (i - (n - 1) / 2f) * (float) a.e("fan") : target != null && i > 0 ? Combat.yawTo(position(), target.position()) : lockYaw; double dy = target == null ? 0 : Math.clamp((target.getY() + 1 - getY() - getBbHeight() * .6) / Math.max(3, distanceTo(target)), -.7, .7); Combat.bolt(l, this, null, position().add(0, getBbHeight() * .6, 0), y, dy, a.look.endsWith("arrow") || a.look.equals("knife") ? 1.3 : a.look.equals("wave") ? 1 : .8, h.range(), h.wide(), dmg, h, a.eff, a.look); return; }
         Net.near(l, o.x, o.y, o.z, 64, new Net.Fx("boom", getId(), (float) o.x, (float) o.y, (float) o.z, lockYaw, (float) h.range(), (float) h.wide(), a.e("ring") > 0 ? 1 : 0, 0, def.boss ? 0x6a2a20 : 0x4a3a30, h.shape().name()));
         for (ServerPlayer p : l.players()) if (Combat.targetable(p) && Combat.inside(o, lockYaw, h, getBbWidth() / 2, a.e("ring") > 0, p.position(), .3) && Math.abs(p.getY() - o.y) < 3.2 + (def.boss ? 1.5 : 0)) {
             if (a.id.equals("glare")) { Vec3 lk = p.getLookAngle(), to = position().subtract(p.position()).normalize(); if (lk.x * to.x + lk.z * to.z < .15) { Game.toast(p, "눈길을 피했다."); continue; } }
-            if (Combat.hurtPlayer(p, this, dmg, h.knock(), o)) { if (a.e("slow") > 0) Game.f(p).slow((int) (a.e("slow") * 20)); if (a.e("stun") > 0) Game.f(p).stun((int) (a.e("stun") * 20)); if (a.e("burn") > 0) Game.f(p).burn(atkPower() * a.e("burn"), 80); if (a.e("pull") > 0) { Vec3 v = position().subtract(p.position()); Combat.shove(p, new Vec3(v.x * .3, .35, v.z * .3)); } } }
-        if (a.e("pool") > 0) Combat.pool(l, o, h.shape() == Shape.TARGET ? h.wide() : h.range(), (int) (a.e("pool") * 20), atkPower() * .22, def.id.equals("imugi") ? 0xd8602a : 0x7a9a4a, a.e("slow") > 0);
+            if (Combat.hurtPlayer(p, this, dmg, h.knock(), o)) afflict(p, a.eff); }
+        if (a.e("pool") > 0) Combat.pool(l, o, h.shape() == Shape.TARGET ? h.wide() : h.range(), (int) (a.e("pool") * 20), atkPower() * .22, def.id.equals("imugi") || a.e("burn") > 0 || def.id.equals("jaeuimangnyeong") ? 0xd8602a : def.id.equals("deungbuljigi") ? 0x9a2a30 : 0x7a9a4a, a.e("slow") > 0);
+    }
+    /** 맞은 사람에게 따라붙는 것들. 직접 맞든 날아온 것에 맞든 같다. */
+    public void afflict(ServerPlayer p, Map<String, Double> e) {
+        Fighter f = Game.f(p); if (f == null) return; double v = e.getOrDefault("slow", 0.0); if (v > 0) f.slow((int) (v * 20)); if ((v = e.getOrDefault("stun", 0.0)) > 0) f.stun((int) (v * 20)); if ((v = e.getOrDefault("burn", 0.0)) > 0) f.burn(atkPower() * v, 80); if ((v = e.getOrDefault("venom", 0.0)) > 0) f.venom(atkPower() * v, 100); if ((v = e.getOrDefault("root", 0.0)) > 0) f.root((int) (v * 20));
+        if ((v = e.getOrDefault("blind", 0.0)) > 0) Net.msg(p, "blind", Net.o("t", (int) (v * 20))); if ((v = e.getOrDefault("leech", 0.0)) > 0) { hp(hp() + (float) (maxHp() * v)); Net.at(this, "heal", 0, 0, 0, 0, 0xb8322a, ""); }
+        if ((v = e.getOrDefault("pull", 0.0)) > 0) { Vec3 d = position().subtract(p.position()); Combat.shove(p, new Vec3(d.x * .3 * v, .35 * v, d.z * .3 * v)); }
     }
     /** 맞았을 때. 자세가 무너지면 크게 휘청인다. */
     public void struck(ServerPlayer by, double dmg, int stagger, double kb, Vec3 from, boolean crit) {
@@ -111,6 +120,7 @@ public class GMob extends PathfinderMob {
         if (downT <= 0 && stagger > 0) { float p = poise() - stagger; entityData.set(POISE, Math.max(0, p)); if (p <= 0) { atk = null; downT = def.boss ? 84 : 26; guardT = tauntT = 0; flag(GUARD, false); flag(TAUNT, false); flag(DOWN, true); Net.at(this, "anim", 1, downT, 0, downT, 0, def.boss ? "down" : "stagger"); Net.at(this, "break", 0, 0, 0, 0, 0xc8963a, def.boss ? "자세가 무너졌다" : ""); } else if (!def.boss && atk == null) Net.at(this, "flinch", 0, 0, 0, 0, 0, ""); }
         if (!def.boss && kb > 0 && !def.still) { Vec3 v = position().subtract(from); double n = Math.max(.1, Math.hypot(v.x, v.z)), k = kb * .55 / Math.sqrt(Math.max(1, def.hp)); setDeltaMovement(getDeltaMovement().scale(.4).add(v.x / n * k, .06 + kb * .1, v.z / n * k)); needsSync = true; }
         if (hp() <= 0) { fall(by); return; }
+        if (!def.rage.isEmpty() && phase == 1 && hp() < maxHp() * .5) { phase = 3; rest = 8; Net.at(this, "phase", 3, 0, 0, 0, 0xb8322a, ""); Net.near((ServerLevel) level(), getX(), getY(), getZ(), 48, new Net.Fx("say", getId(), 0, 0, 0, 0, 0, 0, 0, 50, 0, def.rage)); }
         if (def.boss) { double f = hp() / maxHp(); int np = f < .3 && !def.phase3.isEmpty() ? 3 : f < .62 && !def.phase2.isEmpty() ? 2 : 1; if (np > phase) { phase = np; atk = null; guardT = 0; flag(GUARD, false); rest = 24; Net.at(this, "atk", 20, 34, 0, 0, 0, def.id.equals("baek") || def.id.equals("muyeong") || def.id.equals("gwakchil") || def.id.equals("munjigi") ? "cast" : "roar"); Net.at(this, "phase", phase, 0, 0, 0, 0xb8322a, np == 2 ? def.phase2 : def.phase3); Combat.pushAll(this, 8); } }
     }
     public void status(String k, double sec, double dmg, ServerPlayer by) { int t = (int) (sec * 20); double r = def.boss ? .4 : 1; switch (k) { case "burn" -> { burnT = 80; burnDmg = dmg; burner = by; } case "slow" -> slowT = Math.max(slowT, (int) (t * r)); case "root" -> { if (def.boss) slowT = Math.max(slowT, t); else rootT = t; } case "stun" -> { if (!def.boss && downT <= 0) { stunT = t; atk = null; flag(STUN, true); Net.at(this, "anim", 1, t, 0, t, 0, "stagger"); } } } }

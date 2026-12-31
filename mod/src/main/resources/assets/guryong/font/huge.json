@@ -1,1 +1,1 @@
-{"providers": [{"type": "space", "advances": {" ": 12.8}}, {"type": "ttf", "file": "guryong:brush.ttf", "size": 40, "oversample": 4, "shift": [0, 12]}, {"type": "reference", "id": "minecraft:include/unifont"}]}
+{"providers": [{"type": "space", "advances": {" ": 9.18}}, {"type": "ttf", "file": "guryong:title.ttf", "size": 34, "oversample": 4, "shift": [0, 18]}, {"type": "reference", "id": "minecraft:include/unifont"}]}
