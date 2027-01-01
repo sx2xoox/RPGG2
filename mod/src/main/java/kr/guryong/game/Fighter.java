@@ -15,6 +15,8 @@ public final class Fighter {
     /** 자리에 서서 하는 일: 채집, 향로 피우기, 상자 열기, 일으키기, 낚시. */
     public static final class Channel { public final String kind, label; public int t, total; public final Vec3 at; public final Runnable done; public int bite = -1; public Channel(String k, String l, int total, Vec3 at, Runnable d) { kind = k; label = l; this.total = total; this.at = at; done = d; } }
     public Fighter(ServerPlayer p, PlayerData d) { this.p = p; this.d = d; recalc(); hp = d.hp > 0 ? Math.min(d.hp, st.hp) : st.hp; qi = d.qi; }
+    /** 그 우두머리에게 져 본 횟수(다섯까지). 물그림자는 겨루는 자리라 치지 않는다. */
+    int eye(kr.guryong.entity.GMob m) { return m == null || !m.def.boss || m.has(kr.guryong.entity.GMob.SHADE) ? 0 : d.lost.getOrDefault(m.def.id, 0); }
     public int lv() { return effLv; } boolean dead; public boolean down() { return downT >= 0 || dead; } public boolean on(String b) { Long t = d.buffs.get(b); return t != null && t > System.currentTimeMillis(); }
     /** 낮은 지역에서는 힘이 눌리고, 일행 중 높은 사람이 있으면 따라 올라간다. */
     public void recalc() {

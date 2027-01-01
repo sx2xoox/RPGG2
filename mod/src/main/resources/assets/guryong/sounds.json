@@ -285,5 +285,201 @@
 "stream": true
 }
 ]
+},
+"music.jukrim": {
+"sounds": [
+{
+"name": "guryong:music/jukrim",
+"stream": true
+}
+]
+},
+"music.hongyeop": {
+"sounds": [
+{
+"name": "guryong:music/hongyeop",
+"stream": true
+}
+]
+},
+"music.unmong": {
+"sounds": [
+{
+"name": "guryong:music/unmong",
+"stream": true
+}
+]
+},
+"music.muyeong": {
+"sounds": [
+{
+"name": "guryong:music/muyeong",
+"stream": true
+}
+]
+},
+"music.bukseol": {
+"sounds": [
+{
+"name": "guryong:music/bukseol",
+"stream": true
+}
+]
+},
+"music.heukryong": {
+"sounds": [
+{
+"name": "guryong:music/heukryong",
+"stream": true
+}
+]
+},
+"music.tapgol": {
+"sounds": [
+{
+"name": "guryong:music/tapgol",
+"stream": true
+}
+]
+},
+"music.nakan": {
+"sounds": [
+{
+"name": "guryong:music/nakan",
+"stream": true
+}
+]
+},
+"music.night": {
+"sounds": [
+{
+"name": "guryong:music/night",
+"stream": true
+}
+]
+},
+"music.gwihyeol": {
+"sounds": [
+{
+"name": "guryong:music/gwihyeol",
+"stream": true
+}
+]
+},
+"music.boss2": {
+"sounds": [
+{
+"name": "guryong:music/boss2",
+"stream": true
+}
+]
+},
+"amb.wind": {
+"sounds": [
+{
+"name": "guryong:amb/wind",
+"stream": true
+}
+]
+},
+"amb.bamboo": {
+"sounds": [
+{
+"name": "guryong:amb/bamboo",
+"stream": true
+}
+]
+},
+"amb.birds": {
+"sounds": [
+{
+"name": "guryong:amb/birds",
+"stream": true
+}
+]
+},
+"amb.insects": {
+"sounds": [
+{
+"name": "guryong:amb/insects",
+"stream": true
+}
+]
+},
+"amb.swamp": {
+"sounds": [
+{
+"name": "guryong:amb/swamp",
+"stream": true
+}
+]
+},
+"amb.snow": {
+"sounds": [
+{
+"name": "guryong:amb/snow",
+"stream": true
+}
+]
+},
+"amb.ember": {
+"sounds": [
+{
+"name": "guryong:amb/ember",
+"stream": true
+}
+]
+},
+"amb.cave": {
+"sounds": [
+{
+"name": "guryong:amb/cave",
+"stream": true
+}
+]
+},
+"amb.temple": {
+"sounds": [
+{
+"name": "guryong:amb/temple",
+"stream": true
+}
+]
+},
+"amb.market": {
+"sounds": [
+{
+"name": "guryong:amb/market",
+"stream": true
+}
+]
+},
+"amb.nightwood": {
+"sounds": [
+{
+"name": "guryong:amb/nightwood",
+"stream": true
+}
+]
+},
+"enter": {
+"sounds": [
+"guryong:enter"
+]
+},
+"fell": {
+"sounds": [
+"guryong:fell"
+]
+},
+"wisp": {
+"sounds": [
+"guryong:wisp"
+]
+},
+"good": {
+"sounds": [
+"guryong:good"
+]
 }
 }
