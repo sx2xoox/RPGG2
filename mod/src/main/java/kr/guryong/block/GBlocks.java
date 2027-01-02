@@ -45,7 +45,7 @@ public final class GBlocks {
             Block b = switch (type) {
                 case "cube" -> new Block(p); case "roof" -> new Roof(p); case "hip" -> new Hip(p); case "ridge" -> new Ridge(p);
                 case "axis" -> new Panel(p, shape); case "prop" -> new Prop(p, shape, o.has("smoke")); case "leaves" -> new Leaf(p, shape); case "post", "plant" -> new Plain(p, shape);
-                case "column" -> new Column(p, shape); case "fence" -> new FenceBlock(p); case "slab" -> new SlabBlock(p); case "stairs" -> new Stairs(get(o.get("of").getAsString()).defaultBlockState(), p);
+                case "branch" -> new Branch(p, v[0]); case "column" -> new Column(p, shape); case "fence" -> new FenceBlock(p); case "slab" -> new SlabBlock(p); case "stairs" -> new Stairs(get(o.get("of").getAsString()).defaultBlockState(), p);
                 default -> throw new IllegalStateException(type);
             };
             Registry.register(BuiltInRegistries.BLOCK, key, b); ALL.put(id, b);
@@ -65,6 +65,14 @@ public final class GBlocks {
             Integer c = FALLING.get(this);
             if (c != null && r.nextInt(26) == 0 && l.isEmptyBlock(p.below())) l.addParticle(new net.minecraft.core.particles.DustParticleOptions(c, 0.9f), p.getX() + r.nextDouble(), p.getY() - .1, p.getZ() + r.nextDouble(), .02, -.04, .01);
         }
+    }
+    /** 줄기와 가지. 이어진 쪽으로 팔을 뻗는다. */
+    public static final class Branch extends Block {
+        public static final BooleanProperty[] SIDE = {BlockStateProperties.DOWN, BlockStateProperties.UP, BlockStateProperties.NORTH, BlockStateProperties.SOUTH, BlockStateProperties.WEST, BlockStateProperties.EAST}; final VoxelShape[] shapes = new VoxelShape[64];
+        public Branch(Properties p, double a) { super(p); double b = 16 - a; BlockState s = stateDefinition.any(); for (BooleanProperty q : SIDE) s = s.setValue(q, false); registerDefaultState(s); VoxelShape[] arm = {Block.box(a, 0, a, b, 8, b), Block.box(a, 8, a, b, 16, b), Block.box(a, a, 0, b, b, 8), Block.box(a, a, 8, b, b, 16), Block.box(0, a, a, 8, b, b), Block.box(8, a, a, 16, b, b)}; for (int m = 0; m < 64; m++) { shapes[m] = Block.box(a, a, a, b, b, b); for (int i = 0; i < 6; i++) if ((m >> i & 1) == 1) shapes[m] = Shapes.or(shapes[m], arm[i]); } }
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(SIDE); }
+        public BlockState of(int mask) { BlockState s = defaultBlockState(); for (int i = 0; i < 6; i++) s = s.setValue(SIDE[i], (mask >> i & 1) == 1); return s; }
+        @Override protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { int m = 0; for (int i = 0; i < 6; i++) if (s.getValue(SIDE[i])) m |= 1 << i; return shapes[m]; }
     }
     /** 잎끼리 맞닿은 면은 그리지 않는다. */
     public static final class Leaf extends Plain { public Leaf(Properties p, VoxelShape s) { super(p, s); } @Override protected boolean skipRendering(BlockState s, BlockState o, Direction d) { return o.getBlock() instanceof Leaf; } }

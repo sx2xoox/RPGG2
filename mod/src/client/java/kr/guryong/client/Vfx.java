@@ -26,7 +26,7 @@ public final class Vfx {
     static Identifier tex(String t) { return TEX.computeIfAbsent(t, k -> Guryong.id("textures/fx/" + k + ".png")); }
     static float now() { return Motion.now(); } static float r() { return ThreadLocalRandom.current().nextFloat(); } static float r(float a, float b) { return a + (b - a) * r(); } static int ri(int n) { return ThreadLocalRandom.current().nextInt(n); }
     public static E add(float life, Draw d) { return later(0, life, d); } public static E later(float delay, float life, Draw d) { E e = new E(); e.born = now() + delay; e.life = Math.max(1, life); e.d = d; if (L.size() < MAX) L.add(e); return e; }
-    public static void clear() { L.clear(); shake = 0; } public static int count() { return L.size(); }
+    public static void clear() { L.clear(); LAMPS.clear(); RIPPLES.clear(); shake = 0; } public static int count() { return L.size(); }
     public static void kick(float p) { if (Keys.shake) { shake = Math.max(shakeLeft(), p); shakeAt = now(); } } static float shakeLeft() { return shake * Math.max(0, 1 - (now() - shakeAt) / 7); }
 
     /** 그림별로 사각형을 모아 한 번에 넘긴다. */
@@ -34,7 +34,7 @@ public final class Vfx {
         final Map<String, float[][]> m = new LinkedHashMap<>(); final Map<String, int[]> n = new HashMap<>(); final Vector3f lx, ly, look; Batch(Camera c) { Quaternionf q = c.rotation(); lx = new Vector3f(1, 0, 0).rotate(q); ly = new Vector3f(0, 1, 0).rotate(q); look = new Vector3f(0, 0, -1).rotate(q); }
         void v(String t, double x, double y, double z, float u, float v, int c, float ny) { int[] k = n.computeIfAbsent(t, a -> new int[1]); float[][] a = m.computeIfAbsent(t, q -> new float[][]{new float[512]}); if (k[0] + 8 > a[0].length) a[0] = Arrays.copyOf(a[0], a[0].length * 2); float[] f = a[0]; int i = k[0]; f[i] = (float) (x - cam.x); f[i + 1] = (float) (y - cam.y); f[i + 2] = (float) (z - cam.z); f[i + 3] = u; f[i + 4] = v; f[i + 5] = c >>> 24; f[i + 6] = c & 0xFFFFFF; f[i + 7] = ny; k[0] += 8; }
         /** 앞면과 뒷면이 같은 밝기로 보이도록 법선의 위아래를 보는 쪽에 맞춘다. */
-        public void quad(String t, Vec3 a, Vec3 b, Vec3 c, Vec3 d, float u0, float v0, float u1, float v1, int col) { if ((col >>> 24) < 4) return; Vec3 e = b.subtract(a); if (e.lengthSqr() < 1e-9) e = c.subtract(d); float ny = e.cross(d.subtract(a).lengthSqr() < 1e-9 ? c.subtract(b) : d.subtract(a)).dot(cam.subtract(a)) > 0 ? 1 : -1; v(t, a.x, a.y, a.z, u0, v0, col, ny); v(t, b.x, b.y, b.z, u1, v0, col, ny); v(t, c.x, c.y, c.z, u1, v1, col, ny); v(t, d.x, d.y, d.z, u0, v1, col, ny); }
+        public void quad(String t, Vec3 a, Vec3 b, Vec3 c, Vec3 d, float u0, float v0, float u1, float v1, int col) { if ((col >>> 24) < 4) return; Vec3 e = b.subtract(a); if (e.lengthSqr() < 1e-9) e = c.subtract(d); lamp(t, a, c, col, Math.sqrt(a.distanceToSqr(b) * b.distanceToSqr(c))); float ny = e.cross(d.subtract(a).lengthSqr() < 1e-9 ? c.subtract(b) : d.subtract(a)).dot(cam.subtract(a)) > 0 ? 1 : -1; v(t, a.x, a.y, a.z, u0, v0, col, ny); v(t, b.x, b.y, b.z, u1, v0, col, ny); v(t, c.x, c.y, c.z, u1, v1, col, ny); v(t, d.x, d.y, d.z, u0, v1, col, ny); }
         /** 늘 보는 쪽을 향하는 그림. */
         public void sprite(String t, Vec3 p, float w, float h, float rot, int col) { float c = Mth.cos(rot), s = Mth.sin(rot); Vec3 x = new Vec3(lx.x * c + ly.x * s, lx.y * c + ly.y * s, lx.z * c + ly.z * s).scale(w / 2), y = new Vec3(ly.x * c - lx.x * s, ly.y * c - lx.y * s, ly.z * c - lx.z * s).scale(h / 2); quad(t, p.subtract(x).add(y), p.add(x).add(y), p.add(x).subtract(y), p.subtract(x).subtract(y), 0, 0, 1, 1, col); }
         /** a에서 b로 뻗은 획. 보는 쪽으로 넓은 면을 돌린다. */
@@ -42,13 +42,26 @@ public final class Vfx {
         /** 방향이 정해진 판. */
         public void plane(String t, Vec3 p, Vec3 x, Vec3 y, int col) { quad(t, p.subtract(x).add(y), p.add(x).add(y), p.add(x).subtract(y), p.subtract(x).subtract(y), 0, 0, 1, 1, col); }
     }
+    // ── 그림이 내는 빛: 밝은 조각을 두 칸 크기로 묶어 둘레를 비춘다
+    static final Map<Long, double[]> LAMPS = new HashMap<>(); record Ripple(Vec3 p, float born, float life, float size, float power) {} static final List<Ripple> RIPPLES = new ArrayList<>();
+    static boolean glows(String t) { return t.startsWith("flame") || switch (t) { case "glow", "spark", "burst", "crescent", "beam", "streak", "ring", "hand", "note" -> true; default -> false; }; }
+    static void lamp(String t, Vec3 a, Vec3 c, int col, double area) {
+        if (!glows(t)) return; double r = (col >> 16 & 255) / 255., g = (col >> 8 & 255) / 255., b = (col & 255) / 255., y = r * .3 + g * .59 + b * .11, e = Math.min(area, 6) * (col >>> 24) / 255. * Math.max(0, y - .28); if (e < .01) return; double x = (a.x + c.x) / 2, h = (a.y + c.y) / 2, z = (a.z + c.z) / 2;
+        double[] s = LAMPS.computeIfAbsent(BlockPos.asLong(Mth.floor(x / 2.5), Mth.floor(h / 2.5), Mth.floor(z / 2.5)), k -> new double[7]); s[0] += x * e; s[1] += h * e; s[2] += z * e; s[3] += r * e; s[4] += g * e; s[5] += b * e; s[6] += e;
+    }
+    static void ripple(Vec3 p, float life, float size, float power) { if (!Keys.shake) return; RIPPLES.add(new Ripple(p, now(), life, size, power)); if (RIPPLES.size() > 4) RIPPLES.removeFirst(); }
+    /** 앞 스물넷은 빛 열둘, 뒤 여덟은 일렁임 넷. */
+    static float[] lamps(Vec3 at) {
+        float[] o = new float[128]; int i = 0; List<double[]> l = new ArrayList<>(LAMPS.values()); l.sort(Comparator.comparingDouble(s -> -s[6])); for (double[] s : l) { if (i == 12) break; double e = s[6], top = Math.max(.01, Math.max(s[3], Math.max(s[4], s[5]))); int k = i++ * 8; o[k] = (float) (s[0] / e - at.x); o[k + 1] = (float) (s[1] / e - at.y); o[k + 2] = (float) (s[2] / e - at.z); o[k + 3] = (float) Math.min(11, 4 + 2.2 * Math.sqrt(e)); double w = Math.min(.95, .34 * Math.sqrt(e)); for (int j = 0; j < 3; j++) o[k + 4 + j] = (float) Math.pow(s[3 + j] / top, 1.6); o[k + 7] = (float) w; }
+        float n = now(); RIPPLES.removeIf(r -> n - r.born >= r.life); i = 96; for (Ripple r : RIPPLES) { float q = Math.clamp((n - r.born) / r.life, 0f, 1f); o[i] = (float) (r.p.x - at.x); o[i + 1] = (float) (r.p.y - at.y); o[i + 2] = (float) (r.p.z - at.z); o[i + 3] = .05f + r.size * out(q); o[i + 4] = r.power * (1 - q); i += 8; } return o;
+    }
     public static int a(int rgb, float a) { return Math.clamp(Math.round(a * 255), 0, 255) << 24 | rgb & 0xFFFFFF; } public static int mix(int a, int b, float k) { int o = 0; for (int s = 0; s < 24; s += 8) o |= Math.round(Mth.lerp(k, a >> s & 255, b >> s & 255)) << s; return o; }
     static final int INK = 0x1d1a18, PALE = 0xf6eeda, RED = 0xb8322a; static float out(float q) { return 1 - (1 - q) * (1 - q) * (1 - q); }
     static Vec3 f(float yaw) { double t = Math.toRadians(yaw); return new Vec3(-Math.sin(t), 0, Math.cos(t)); } static Vec3 side(float yaw) { double t = Math.toRadians(yaw); return new Vec3(-Math.cos(t), 0, -Math.sin(t)); } static final Vec3 UP = new Vec3(0, 1, 0);
     static Entity ent(int id) { var l = Minecraft.getInstance().level; return l == null ? null : l.getEntity(id); } static Vec3 at(int id, Vec3 or) { Entity e = ent(id); return e == null ? or : e.getPosition(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)); }
 
     public static void render(SubmitNodeCollector out, PoseStack ps) {
-        Camera c = Minecraft.getInstance().gameRenderer.mainCamera(); cam = c.position(); if (L.isEmpty()) return; Batch b = new Batch(c); float n = now();
+        Camera c = Minecraft.getInstance().gameRenderer.mainCamera(); cam = c.position(); LAMPS.clear(); if (L.isEmpty()) return; Batch b = new Batch(c); float n = now();
         for (Iterator<E> it = L.iterator(); it.hasNext(); ) { E e = it.next(); float t = n - e.born; if (t > e.life || t < -400) { it.remove(); continue; } if (t >= 0) e.d.go(b, t / e.life, t); }
         b.m.forEach((t, arr) -> { float[] f = arr[0]; int k = b.n.get(t)[0]; out.submitCustomGeometry(ps, RenderTypes.entityTranslucentEmissive(tex(t)), (p, vc) -> { for (int i = 0; i < k; i += 8) vc.addVertex(p, f[i], f[i + 1], f[i + 2]).setColor((int) f[i + 5] << 24 | (int) f[i + 6]).setUv(f[i + 3], f[i + 4]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(p, 0, f[i + 7], 0); }); });
     }
@@ -172,7 +185,7 @@ public final class Vfx {
 
     // ── 맞는 순간 ──────────────────────────────────────────────────
     public static void hit(Vec3 p, float yaw, int col, boolean crit, String kind, boolean mine) {
-        boolean ult = kind.equals("ult"), sk = kind.equals("skill"); float s = ult ? 1.7f : sk ? 1.3f : 1; if (crit) s *= 1.25f; float rot = r(0, 6.28f); Vec3 c = p.add(cam.subtract(p).normalize().scale(.5)); float S = s; int cc = crit ? 0xf0c878 : PALE;
+        boolean ult = kind.equals("ult"), sk = kind.equals("skill"); float s = ult ? 1.7f : sk ? 1.3f : 1; if (crit) s *= 1.25f; float rot = r(0, 6.28f); Vec3 c = p.add(cam.subtract(p).normalize().scale(.5)); float S = s; int cc = crit ? 0xf0c878 : PALE; if (crit || ult) ripple(p, ult ? 10 : 7, ult ? 2.6f : 1.5f, ult ? .018f : .010f);
         add(crit ? 7 : 5, (b, q, t) -> { float k = 1 - q; b.sprite("spark", c, 2.3f * S * (.5f + k * .5f), .9f * S * k, rot, a(mix(col, PALE, .45f), 1)); b.sprite("spark", c, 1.35f * S * k, 1.35f * S * k, rot + .8f, a(cc, 1)); b.sprite("glow", c, 1.1f * S * k, 1.1f * S * k, 0, a(cc, .9f * k)); }); int n = "0123".charAt(ri(4)) - '0'; add(9, (b, q, t) -> b.sprite("ink" + n, c, 1.5f * S * out(Math.min(1, q * 2)), 1.5f * S * out(Math.min(1, q * 2)), rot, a(INK, .75f * (1 - q))));
         Vec3 f = f(yaw); for (int i = 0; i < (ult ? 7 : sk ? 5 : 3); i++) puff(0, "petal", p, f.scale(r(.1f, .3f)).add(dir(r(.1f, .8f)).scale(.14 * S)), .03f, .22f * S, .1f, r(7, 13), i % 2 == 0 ? col : INK, 1); if (crit) add(8, (b, q, t) -> b.sprite("burst", c, 2.6f * S * out(q), 2.6f * S * out(q), rot, a(0xf0c878, 1 - q)));
     }
@@ -180,6 +193,6 @@ public final class Vfx {
         float s = boss ? 1.4f : 1; switch (shape) { case "LINE" -> { Vec3 f = f(yaw); for (int i = 1; i < range; i += 2) { Vec3 c = o.add(f.scale(i)); dust(new Vec3(c.x, ground(c.x, c.z, c.y), c.z), 2, .14f, 1.3f * s); } bolt(o.add(0, .9, 0), o.add(f.scale(range)).add(0, .7, 0), 1.3f * s, 8, 0xd8c8a8); }
             case "ARC" -> { arc(-1, o, yaw, range * .4f, range, -wide / 2, wide / 2, .95f, r(-14, 14), 3, 9, 0xd2b8a0, boss); dust(o.add(f(yaw).scale(range * .6)), 4, .18f, 1.2f * s); }
             default -> { float r = shape.equals("TARGET") ? wide : range; wave(o, r * 1.05f, 11, 0xe2d2b0, .5f * s); decal("ink" + ri(4), o, r(0, 360), r * .7f, 20, INK, .5f); shards(o.add(0, .2, 0), boss ? 14 : 6, .3f * s, .32f * s, 0x80766a); dust(o, boss ? 10 : 5, .16f + r * .035f, 1.4f * s); } }
-        if (Minecraft.getInstance().player != null) { double d = Minecraft.getInstance().player.distanceToSqr(o); if (d < 400 && boss) kick(.6f * (float) (1 - d / 400)); }
+        if (Minecraft.getInstance().player != null) { double d = Minecraft.getInstance().player.distanceToSqr(o); if (d < 400 && boss) ripple(o.add(0, .6, 0), 11, Math.min(6, range), .016f); if (d < 400 && boss) kick(.6f * (float) (1 - d / 400)); }
     }
 }

@@ -36,7 +36,7 @@ import org.joml.Vector4f;
 /** 빛. 해와 달의 그림자, 안개 속 볕, 하늘, 물낯, 번짐을 화면이 그려진 뒤에 입힌다. 외부 셰이더 모드는 쓰지 않는다. */
 public final class Bit {
     /** 0 끔, 1 보통, 2 높음. */
-    public static int level = 2; static final int N = 512, C = N / 16, SIZE = 64 * 2 + 16 * 10 + 16 * 32;
+    public static int level = 2; static final int N = 512, C = N / 16, SIZE = 64 * 2 + 16 * 10 + 16 * 32 + 16 * 32;
     static final Matrix4f proj = new Matrix4f(), vp = new Matrix4f(), inv = new Matrix4f(); static boolean ready, broken; static MappableRingBuffer ubo; static GpuTexture map; static GpuTextureView mapView; static TextureTarget copy, solid, mist, soft, near, near2, wide, wide2;
     static final long[] owner = new long[C * C]; static final int[] top = new int[C * C]; static final short[] roof = new short[N * N]; static int turn; static ClientLevel of; static final ByteBuffer BUF = ByteBuffer.allocateDirect(256 * 8).order(ByteOrder.nativeOrder()); static long t0 = System.nanoTime();
     public static boolean on() { return level > 0 && !broken; }
@@ -59,19 +59,22 @@ public final class Bit {
             float[] lit = moon ? new float[]{1.72f, 1.70f, 1.36f} : mix(new float[]{1.17f, 1.12f, 1.02f}, new float[]{1.42f, 1.02f, .70f}, dusk), dim = moon ? new float[]{1.0f, 1.04f, .88f} : mix(new float[]{.55f, .64f, .80f}, new float[]{.62f, .60f, .80f}, dusk);
             if (!over) { lit = new float[]{1.10f, 1.10f, 1.08f}; dim = new float[]{.70f, .74f, .82f}; str = open ? .6f : 0; } int bodies = 0; float[] body = new float[32 * 4]; List<LivingEntity> ls = new ArrayList<>(); for (Entity e : l.entitiesForRendering()) if (e instanceof LivingEntity v && !v.isInvisible() && !v.isSpectator() && v.distanceToSqr(cam.pos) < 1800) ls.add(v); ls.sort(Comparator.comparingDouble(e -> e.distanceToSqr(cam.pos)));
             for (LivingEntity e : ls) { if (bodies == 16) break; Vec3 o = e.getPosition(pt).subtract(cam.pos); float r = Math.max(.24f, e.getBbWidth() * .46f), hh = e.getBbHeight() * .52f; int i = bodies++ * 8; body[i] = (float) o.x; body[i + 1] = (float) o.y + hh; body[i + 2] = (float) o.z; body[i + 3] = r; body[i + 4] = hh; }
-            body[7] = now[6]; str *= 1 - .5f * now[6]; int high = -64; for (int i = 0; i < owner.length; i++) if (owner[i] != Long.MIN_VALUE) high = Math.max(high, top[i]);
+            focus(m, l, cam.pos, dt, pt); body[15] = blur; body[23] = focal; body[7] = now[6]; str *= 1 - .5f * now[6]; int high = -64; for (int i = 0; i < owner.length; i++) if (owner[i] != Long.MIN_VALUE) high = Math.max(high, top[i]);
             if (ubo == null) ubo = new MappableRingBuffer(() -> "guryong bit", 128 | 2, SIZE); ubo.rotate(); try (var v = ubo.currentBuffer().map(false, true)) {
                 Std140Builder b = Std140Builder.intoBuffer(v.data()); b.putMat4f(inv); b.putMat4f(vp); b.putVec4((float) (cam.pos.x - Math.floor(cam.pos.x / N) * N), (float) cam.pos.y, (float) (cam.pos.z - Math.floor(cam.pos.z / N) * N), (float) ((t - t0) / 1e9 % 3600)); b.putVec4(sun.x, sun.y, sun.z, str); b.putVec4(lit[0], lit[1], lit[2], light); b.putVec4(dim[0], dim[1], dim[2], over ? night : 0);
-                b.putVec4(hor[0], hor[1], hor[2], over ? dusk * (1 - rain * .7f) : 0); b.putVec4(zen[0], zen[1], zen[2], rain); b.putVec4(now[0] * (1 + rain * 1.4f + night * .25f + dusk * .5f), now[5] - (float) cam.pos.y, .11f, open ? 1 : 0); b.putVec4(now[1], now[2], now[3], now[4]); b.putVec4(level, bodies, high, cam.fogType == FogType.NONE ? 0 : 1); b.putVec4(orb.x, orb.y, orb.z, night); for (int i = 0; i < 32; i++) b.putVec4(body[i * 4], body[i * 4 + 1], body[i * 4 + 2], body[i * 4 + 3]); }
+                b.putVec4(hor[0], hor[1], hor[2], over ? dusk * (1 - rain * .7f) : 0); b.putVec4(zen[0], zen[1], zen[2], rain); b.putVec4(now[0] * (1 + rain * 1.4f + night * .25f + dusk * .5f), now[5] - (float) cam.pos.y, .11f, open ? 1 : 0); b.putVec4(now[1], now[2], now[3], now[4]); b.putVec4(level, bodies, high, cam.fogType == FogType.NONE ? 0 : 1); b.putVec4(orb.x, orb.y, orb.z, night); for (int i = 0; i < 32; i++) b.putVec4(body[i * 4], body[i * 4 + 1], body[i * 4 + 2], body[i * 4 + 3]); float[] g = Vfx.lamps(cam.pos); for (int i = 0; i < 32; i++) b.putVec4(g[i * 4], g[i * 4 + 1], g[i * 4 + 2], g[i * 4 + 3]); }
             ready = true;
         } catch (RuntimeException e) { fail(e); }
     }
+    /** 이야기를 나누는 동안은 상대에게 초점을 맞추고 뒤를 흐린다. */
+    static float blur, focal = 4; static void focus(Minecraft m, ClientLevel l, Vec3 at, float dt, float pt) { boolean talk = m.gui.screen() instanceof Talk; blur += ((talk ? 1 : 0) - blur) * (1 - (float) Math.exp(-dt * 6)); if (!talk) return; double best = 64; for (Entity e : l.entitiesForRendering()) if (e instanceof LivingEntity && e != m.player && e.distanceToSqr(m.player) < best) { best = e.distanceToSqr(m.player); focal = (float) e.getPosition(pt).add(0, 1.2, 0).distanceTo(at); } }
     static void fail(RuntimeException e) { broken = true; ready = false; kr.guryong.Guryong.LOG.error("빛을 입히지 못해 끈다", e); }
 
-    // ── 높이 지도: 덩이(16칸) 하나씩, 카메라 둘레로 돌려 가며 채운다
+    // ── 높이 지도: 덩이(16칸) 하나씩, 카메라에서 가까운 데부터 채운다
+    static final int[] NEAR = java.util.stream.IntStream.range(0, C * C).boxed().sorted(Comparator.comparingInt(i -> (i % C - C / 2) * (i % C - C / 2) + (i / C - C / 2) * (i / C - C / 2))).mapToInt(i -> i % C << 8 | i / C).toArray();
     static void feed(ClientLevel l, Vec3 at) {
         if (map == null) { map = RenderSystem.getDevice().createTexture("guryong map", 1 | 4, GpuFormat.RGBA16_FLOAT, N, N, 1, 1); mapView = RenderSystem.getDevice().createTextureView(map); Arrays.fill(owner, Long.MIN_VALUE); } if (of != l) { of = l; Arrays.fill(owner, Long.MIN_VALUE); }
-        int cx = Mth.floor(at.x) >> 4, cz = Mth.floor(at.z) >> 4, left = 10; for (int q = 0; q < C * C && left > 0; q++) { int i = (turn + q) % (C * C), x = wrap(i % C, cx), z = wrap(i / C, cz); long id = (long) x << 32 | z & 0xffffffffL; LevelChunk c = l.getChunkSource().getChunk(x, z, false); long want = c == null ? Long.MIN_VALUE + 1 + (id & 0xffff) : id; if (owner[i] == want) continue; write(l, c, x, z, i); owner[i] = want; left--; }
+        int cx = Mth.floor(at.x) >> 4, cz = Mth.floor(at.z) >> 4, left = 16; for (int q = 0; q < C * C && left > 0; q++) { int x = cx + (NEAR[q] >> 8) - C / 2, z = cz + (NEAR[q] & 255) - C / 2, i = Math.floorMod(z, C) * C + Math.floorMod(x, C); long id = (long) x << 32 | z & 0xffffffffL; LevelChunk c = l.getChunkSource().getChunk(x, z, false); long want = c == null ? Long.MIN_VALUE + 1 + (id & 0xffff) : id; if (owner[i] == want) continue; write(l, c, x, z, i); owner[i] = want; left--; }
         // 지붕을 새로 올리거나 부순 것도 몇 초 안에 따라잡는다
         turn = (turn + 1) % (C * C); int x = wrap(turn % C, cx), z = wrap(turn / C, cz); LevelChunk c = l.getChunkSource().getChunk(x, z, false); if (c != null) write(l, c, x, z, turn);
     }

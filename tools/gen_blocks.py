@@ -423,6 +423,17 @@ for x in range(16): t.rect(x,0,1,16,R[col[x]])
 t.rect(0,3,16,1,'#c3d296'); t.rect(0,4,16,1,R[0]); t.save('block/wangdae')
 def bam(r,x=8,z=8): return [box((x-r,0,z-r*.6),(x+r,16,z+r*.6),'#a'),box((x-r*.6,0,z-r),(x+r*.6,16,z+r),'#a'),box((x-r-.4,12,z-r*.6-.3),(x+r+.4,13,z+r*.6+.3),'#a')]
 wj('blockstates/wangdae',{'variants':{'':[{'model':f'{NS}:block/wangdae','y':y} if y else {'model':f'{NS}:block/wangdae'} for y in(0,90,180,270)]}}); model('wangdae',bam(2.2),{'a':'wangdae'}); item('wangdae'); reg('wangdae','post','왕대',shape=[5,0,5,11,16,11],sound='bamboo')
+# 나뭇가지: 여섯 쪽으로 이어진다. 굵은 줄기와 가는 가지 두 벌
+def limb(id,ko,log,r):
+    a,b=8-r,8+r; k=r; t={'a':'minecraft:block/'+log}
+    def lay(e,fs):   # 껍질 결이 가지를 따라 눕는다
+        for f in fs: e['faces'][f]['rotation']=90
+        return e
+    model(id,[box((8-k,8-k,8-k),(8+k,8+k,8+k),'#a')],t); model(id+'_up',[box((a,8,a),(b,16,b),'#a',faces=('north','south','east','west','up'))],t); model(id+'_down',[box((a,0,a),(b,8,b),'#a',faces=('north','south','east','west','down'))],t); model(id+'_north',[lay(box((a,a,0),(b,b,8),'#a',faces=('east','west','up','down','north')),('east','west'))],t); model(id+'_mid',[box((a,0,a),(b,16,b),'#a')],t)
+    wj('models/item/'+id,{'parent':f'{NS}:block/{id}_mid'}); wj('items/'+id,{'model':{'type':'minecraft:model','model':f'{NS}:item/{id}'}})
+    M=lambda n,**k:{'model':f'{NS}:block/{n}',**k}; wj('blockstates/'+id,{'multipart':[{'apply':M(id)},{'when':{'up':'true'},'apply':M(id+'_up')},{'when':{'down':'true'},'apply':M(id+'_down')}]+[{'when':{d:'true'},'apply':M(id+'_north',**({'y':y} if y else {}))} for d,y in(('north',0),('east',90),('south',180),('west',270))]})
+    reg(id,'branch',ko,shape=[a,a,a,b,b,b],sound='wood')
+for n,ko,g in(('sol','소나무','spruce_log'),('neuti','느티나무','dark_oak_log'),('beodeul','버드나무','oak_log'),('gosa','고사목','pale_oak_log')): limb('julgi_'+n,ko+' 줄기',g,5); limb('gaji_'+n,ko+' 가지',g,2.5)
 def plant(id,ko,draw,h=16,item_=True,**k):
     t=Tex(16,16,None,len(id)); draw(t); t.save('block/'+id); wj('models/block/'+id,{'parent':'minecraft:block/cross','textures':{'cross':T(id)}}); wj('blockstates/'+id,{'variants':{'':{'model':f'{NS}:block/{id}'}}}); item(id); reg(id,'plant',ko,shape=[2,0,2,14,h,14],solid=False,collide=False,sound='grass',**k)
 def blades(cols,xs,top=None,tip=None):

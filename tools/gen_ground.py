@@ -70,7 +70,7 @@ def log(n,bark,wood,plates=False):
     save(t,n+'_log'); W=ramp(wood,.7); t=Tex(16,16,R[1])
     for k,c in ((1,W[2]),(3,W[1]),(4,W[2]),(6,W[1]),(7,W[2])): t.rect(k,k,16-2*k,16-2*k,c)
     save(t,n+'_log_top')
-log('oak','#6b5236','#b08e58'); log('dark_oak','#3e2c1c','#6b4a2c'); log('spruce','#4a3524','#8a6840'); log('pale_oak','#6f6660','#d8cbbd'); log('birch','#cfc9ba','#c9b27c')
+log('oak','#6b5236','#b08e58'); log('dark_oak','#57432f','#6b4a2c'); log('spruce','#754e38','#8a6840'); log('pale_oak','#6f6660','#d8cbbd'); log('birch','#cfc9ba','#c9b27c')
 # 풀(잿빛, 색은 생물군계가 곱한다)과 들꽃
 def sprig(n,xs,c=G,extra=()):
     t=Tex(16,16,None); R=ramp(c,.8)

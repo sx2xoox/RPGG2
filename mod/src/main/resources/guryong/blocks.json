@@ -1941,6 +1941,126 @@
 "sound": "bamboo"
 },
 {
+"id": "julgi_sol",
+"type": "branch",
+"light": 0,
+"shape": [
+3,
+3,
+3,
+13,
+13,
+13
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "gaji_sol",
+"type": "branch",
+"light": 0,
+"shape": [
+5.5,
+5.5,
+5.5,
+10.5,
+10.5,
+10.5
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "julgi_neuti",
+"type": "branch",
+"light": 0,
+"shape": [
+3,
+3,
+3,
+13,
+13,
+13
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "gaji_neuti",
+"type": "branch",
+"light": 0,
+"shape": [
+5.5,
+5.5,
+5.5,
+10.5,
+10.5,
+10.5
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "julgi_beodeul",
+"type": "branch",
+"light": 0,
+"shape": [
+3,
+3,
+3,
+13,
+13,
+13
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "gaji_beodeul",
+"type": "branch",
+"light": 0,
+"shape": [
+5.5,
+5.5,
+5.5,
+10.5,
+10.5,
+10.5
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "julgi_gosa",
+"type": "branch",
+"light": 0,
+"shape": [
+3,
+3,
+3,
+13,
+13,
+13
+],
+"solid": true,
+"sound": "wood"
+},
+{
+"id": "gaji_gosa",
+"type": "branch",
+"light": 0,
+"shape": [
+5.5,
+5.5,
+5.5,
+10.5,
+10.5,
+10.5
+],
+"solid": true,
+"sound": "wood"
+},
+{
 "id": "eoksae",
 "type": "plant",
 "light": 0,

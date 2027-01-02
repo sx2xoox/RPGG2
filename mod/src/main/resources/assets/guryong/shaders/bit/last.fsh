@@ -18,7 +18,11 @@ vec4 mirror(vec3 p, vec3 r) {
     return vec4(0.0);
 }
 void main() {
-    vec4 s = texture(InSampler, texCoord); vec3 c = s.rgb, dir = eyeDir(texCoord); float d = texture(DepthSampler, texCoord).r;
+    vec2 at = texCoord, asp = vec2(float(textureSize(InSampler, 0).x) / float(textureSize(InSampler, 0).y), 1.0);
+    for (int i = 0; i < 4; i++) { vec4 m = Wave[i * 2]; if (m.w <= 0.0) break; vec4 h = Vp * vec4(m.xyz, 1.0); if (h.w < 0.3) continue; vec2 v = (texCoord - (h.xy / h.w * 0.5 + 0.5)) * asp; float r = length(v) + 1e-4, g = m.w / h.w, k = (r - g) / (0.05 + g * 0.22); at -= v / r / asp * exp(-k * k) * Wave[i * 2 + 1].x * sign(k + 0.2); }
+    vec4 s = texture(InSampler, at); float soft = Body[3].w;
+    if (soft > 0.01) { float z = texture(DepthSampler, texCoord).r, far = z > 0.0 ? length(unproject(texCoord, z)) : 400.0, k = soft * clamp((far - Body[5].w - 1.2) / 14.0, 0.0, 1.0) * 0.0085; if (k > 0.0006) { vec3 a = s.rgb; float w = 1.0; for (int i = 1; i < 22; i++) { float t = float(i) * 2.39996, r = sqrt(float(i) / 21.0); vec2 u = texCoord + vec2(cos(t), sin(t)) / asp * r * k; float y = texture(DepthSampler, u).r; if (y > 0.0 && length(unproject(u, y)) < Body[5].w + 1.2) continue; vec3 e = texture(InSampler, u).rgb; float q = 1.0 + 2.5 * max(max(e.r, e.g) - 0.75, 0.0); a += e * q; w += q; } s.rgb = a / w; } }
+    vec3 c = s.rgb, dir = eyeDir(texCoord); float d = texture(DepthSampler, texCoord).r;
     if (d > 0.0 && Opt.w < 0.5) {   // 물: 바닥이 물 높이보다 낮으면 그 위로 눈길이 물낯을 지난다
         vec3 q = unproject(texCoord, d); float lv = cell(ivec2(floor(q.xz + Cam.xz))).b - Cam.y;
         if (lv > -400.0 && q.y < lv - 0.015 && lv < -0.02 && max(abs(q.x), abs(q.z)) < REACH) {
@@ -29,7 +33,7 @@ void main() {
                 float lit = Sun.w > 0.02 ? sunlight(p + vec3(0, 0.05, 0), Sun.xyz, 40) : 0.0;
                 c *= mix(vec3(1.0), vec3(0.50, 0.66, 0.68), 1.0 - exp(-deep * 0.35)); c = mix(c, sk, fr);
                 c += Lit.rgb * lit * Sun.w * smoothstep(0.985, 0.998, max(dot(r, Sun.xyz), 0.0)) * mix(0.75, 0.4, Dim.w);
-                float shore = smoothstep(0.55, 0.05, lv - q.y) * step(0.0, sin((lv - q.y) * 26.0 - Cam.w * 1.4 + vnoise(w * 1.3) * 4.0)); c = mix(c, mix(vec3(0.95, 0.97, 0.94), vec3(0.35, 0.42, 0.55), Dim.w), shore * 0.34 * smoothstep(70.0, 20.0, way));
+                float shore = smoothstep(0.55, 0.05, lv - q.y) * step(0.0, sin((lv - q.y) * 26.0 - Cam.w * 1.4 + vnoise(w * 1.3) * 4.0)); c = mix(c, mix(vec3(0.95, 0.97, 0.94), vec3(0.35, 0.42, 0.55), Dim.w), shore * 0.34 * smoothstep(70.0, 20.0, way)); c = mix(c, Haze.rgb * 0.94, clamp((1.0 - exp(-max(murk(dir, way) - Mist.x * 7.0, 0.0))) * (1.0 - 0.5 * fr), 0.0, 0.9));
             }
         }
     }
