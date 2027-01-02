@@ -11,10 +11,10 @@ layout(location = 0) out vec4 fragColor;
 float dep(vec2 uv) { return texture(DepthSampler, uv).r; }
 float lum(vec3 c) { return dot(c, vec3(0.30, 0.59, 0.11)); }
 // 이웃 도트의 밝기. 같은 면이 아니면 음수
-float dot16(vec3 p, vec3 n) { vec4 h = Vp * vec4(p, 1.0); if (h.w < 0.05) return -1.0; vec2 uv = h.xy / h.w * 0.5 + 0.5; if (uv != clamp(uv, 0.0, 1.0)) return -1.0; float d = dep(uv); if (d <= 0.0 || abs(dot(unproject(uv, d) - p, n)) > 0.04 + length(p) * 0.003) return -1.0; return lum(texture(InSampler, uv).rgb); }
+float dotAt(vec3 p, vec3 n) { vec4 h = Vp * vec4(p, 1.0); if (h.w < 0.05) return -1.0; vec2 uv = h.xy / h.w * 0.5 + 0.5; if (uv != clamp(uv, 0.0, 1.0)) return -1.0; float d = dep(uv); if (d <= 0.0 || abs(dot(unproject(uv, d) - p, n)) > 0.04 + length(p) * 0.003) return -1.0; return lum(texture(InSampler, uv).rgb); }
 // 도트의 밝고 어두움을 높낮이로 읽어 면을 기울인다: 밝은 데는 솟고 줄눈은 팬다
 vec3 relief(vec3 p, vec3 n, float k) {
-    vec3 a = abs(n), t = a.y > 0.9 ? vec3(1, 0, 0) : normalize(cross(vec3(0, 1, 0), n)), b = cross(n, t); float x0 = dot16(p - t * 0.0625, n), x1 = dot16(p + t * 0.0625, n), y0 = dot16(p - b * 0.0625, n), y1 = dot16(p + b * 0.0625, n);
+    vec3 a = abs(n), t = a.y > 0.9 ? vec3(1, 0, 0) : normalize(cross(vec3(0, 1, 0), n)), b = cross(n, t); float x0 = dotAt(p - t * 0.03125, n), x1 = dotAt(p + t * 0.03125, n), y0 = dotAt(p - b * 0.03125, n), y1 = dotAt(p + b * 0.03125, n);
     float gx = min(x0, x1) < 0.0 ? 0.0 : (x1 - x0) / (x1 + x0 + 0.05), gy = min(y0, y1) < 0.0 ? 0.0 : (y1 - y0) / (y1 + y0 + 0.05); return normalize(n - (t * gx + b * gy) * k);
 }
 // 지붕 아래 얼마나 깊이 들어와 있나: 네 쪽으로 세 칸 떨어진 데도 지붕이 덮였는지 본다
@@ -32,7 +32,7 @@ void main() {
         if (any && q.y + Cam.y < own.g) sky = 4.0;
         // 그림자도 도트 한 칸 크기로 끊는다
         vec3 nb = n, tc = rel; float near = smoothstep(46.0, 22.0, dist);
-        if (!any && !pul && dist < 60.0) { vec3 w = q + Cam.xyz, g = (floor(w * 16.0) + 0.5) / 16.0; vec3 an = abs(n); q = mix(g, w, step(0.6, an)) - Cam.xyz; tc = max(an.x, max(an.y, an.z)) > 0.9 ? q - n * (0.05 + dist * 0.0012) : rel; }
+        if (!any && !pul && dist < 60.0) { vec3 w = q + Cam.xyz, g = (floor(w * 32.0) + 0.5) / 32.0; vec3 an = abs(n); q = mix(g, w, step(0.6, an)) - Cam.xyz; tc = max(an.x, max(an.y, an.z)) > 0.9 ? q - n * (0.05 + dist * 0.0012) : rel; }
         if (Opt.x > 1.5 && !any && !leaf && !pul && blk < 15.0 && near > 0.0) nb = relief(tc, n, 1.5 * near);
         float open = smoothstep(2.0, 12.0, sky) * Mist.w, ndl = dot(n, Sun.xyz), l = leaf ? 0.74 + 0.26 * max(ndl, 0.0) : any ? smoothstep(-0.45, 0.35, ndl) : smoothstep(0.02, 0.28, ndl);
         if (l > 0.0 && Sun.w > 0.01 && open > 0.0) { float e = smoothstep(REACH, REACH - 50.0, max(abs(rel.x), abs(rel.z))); if (e > 0.0) { float v = sunlight(leaf ? q + Sun.xyz * 1.6 : q, Sun.xyz, Opt.x > 1.5 ? 96 : 48); if (leaf) v = 0.38 + 0.62 * v; if (v > 0.0 && dist < 60.0) v *= bodyShade(q, Sun.xyz); l *= mix(1.0, v, e); } } 
