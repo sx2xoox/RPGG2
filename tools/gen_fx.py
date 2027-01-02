@@ -48,5 +48,6 @@ def main():
         for sg in(-1,1): D.line([(px,py),(px+r.randrange(6,16),py+sg*r.randrange(12,26))],fill=255,width=4)
     a=np.asarray(im)/255.; save((a>.1)*1.,'crack',np.where(a>.6,.25,1)); u,v=grid(64,32); save(step(np.clip(1.15-abs(v-.5)*2.4,0,1)),'beam'); u,v=grid(128,64); x=u; 
     q=np.hypot((u-.1)*1.1,(v-.5)*1.05); q2=np.hypot((u+.18)*1.0,(v-.5)*1.05); save(step(np.clip((.56-np.hypot((u-.36),(v-.5)*1.0))*9,0,1)*np.clip((np.hypot(u-.12,(v-.5)*1.02)-.42)*9,0,1)),'crescent')
-    a=np.zeros((64,64)); u,v=grid(64,64); save(((np.abs(u-.5)>.42)|(np.abs(v-.5)>.42))*1.,'frame'); save(np.ones((8,8)),'white')
+    u,v=grid(192,192); du=np.minimum(u,1-u)*192; dv=np.minimum(v,1-v)*192   # 화면 둘레로 번지는 먹. 안쪽으로 갈수록 묽다
+    d=np.hypot(np.maximum(54-du,0),np.maximum(54-dv,0))+3*np.sin(u*19)*np.sin(v*23); save(np.clip(d/62,0,1)**2.4,'frame'); save(np.ones((8,8)),'white')
 main()
