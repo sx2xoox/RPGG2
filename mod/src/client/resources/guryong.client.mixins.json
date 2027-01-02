@@ -1,1 +1,1 @@
-{ "required": true, "package": "kr.guryong.client.mixin", "compatibilityLevel": "JAVA_25", "client": ["AvatarMixin", "KeyMixin", "MouseMixin", "GameMixin", "CameraMixin", "GateMixin", "ChatMixin"], "injectors": { "defaultRequire": 1 } }
+{ "required": true, "package": "kr.guryong.client.mixin", "compatibilityLevel": "JAVA_25", "client": ["AvatarMixin", "KeyMixin", "MouseMixin", "GameMixin", "CameraMixin", "GateMixin", "ChatMixin", "SectionMixin", "QuadMixin", "LevelMixin", "SkyMixin", "SceneMixin", "RainMixin", "MeshMixin"], "injectors": { "defaultRequire": 1 } }

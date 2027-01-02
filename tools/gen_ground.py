@@ -117,3 +117,26 @@ def lava(w,flow):
     return F
 anim('lava_still',lava(16,False),6); anim('lava_flow',lava(32,True),3)
 print(len([f for f in os.listdir(OUT) if f.endswith('.png')]),'장')
+
+# ── 풀 블록 윗면에 돋은 짧은 풀잎. 세 가지 무늬를 섞고 셋에 하나는 비워 둔다
+import json
+MC=os.path.join(os.path.dirname(ASSETS),'minecraft')
+def blade(n,xs):
+    im=Image.new('RGBA',(16,16)); p=im.load()
+    for x,h,l in xs:
+        h=max(4,h); [p.__setitem__(((x+(l if y>=h//2 else 0))%16,15-y),(200,)*3+(255,) if y>=h//2 else (160,)*3+(255,)) for y in range(h)]
+    im.save(MC+f'/textures/block/pulip_{n}.png')
+blade('a',((0,4,1),(1,6,0),(2,3,0),(4,5,-1),(5,3,0),(8,6,1),(9,4,0),(10,3,0),(12,4,0),(13,7,0),(14,4,1)))
+blade('b',((1,3,0),(2,5,0),(3,3,1),(6,4,0),(7,7,-1),(8,5,0),(9,3,0),(12,5,1),(13,3,0),(15,4,0)))
+src={"parent":"block/block","textures":{"particle":"block/dirt","bottom":"block/dirt","top":"block/grass_block_top","side":"block/grass_block_side","overlay":"block/grass_block_side_overlay"}}
+def face(uv,t,c,tint): return {"uv":uv,"texture":t,"cullface":c,**({"tintindex":0} if tint else {})}
+U=[0,0,16,16]; cube=[{"from":[0,0,0],"to":[16,16,16],"faces":{"down":face(U,"#bottom","down",0),"up":face(U,"#top","up",1),**{k:face(U,"#side",k,0) for k in("north","south","west","east")}}},{"from":[0,0,0],"to":[16,16,16],"faces":{k:face(U,"#overlay",k,1) for k in("north","south","west","east")}}]
+def sheet(z,a,t): return {"from":[0,16.02,z],"to":[16,24.02,z+.01],"shade":False,"rotation":{"origin":[8,16,8],"axis":"y","angle":a},"faces":{k:face([0,8,16,16],t,"up",1) for k in("north","south")}}
+for n,sh in (('a',((4,22.5,'#a'),(11,22.5,'#b'),(8,-45,'#a'))),('b',((8,45,'#b'),(5,-22.5,'#a')))):
+    m=dict(src); m["textures"]={**src["textures"],"a":"block/pulip_a","b":"block/pulip_b"}; m["elements"]=cube+[sheet(*q) for q in sh]; json.dump(m,open(MC+f'/models/block/pulbat_{n}.json','w'),separators=(',',':')) if not os.makedirs(MC+'/models/block',exist_ok=True) else 0
+os.makedirs(MC+'/blockstates',exist_ok=True); V=[{"model":"minecraft:block/"+m,**({"y":y} if y else {})} for m in('grass_block','pulbat_a','pulbat_b') for y in(0,90,180,270)]
+json.dump({"variants":{"snowy=false":V,"snowy=true":{"model":"minecraft:block/grass_block_snow"}}},open(MC+'/blockstates/grass_block.json','w'),separators=(',',':'))
+# 빗방울 튀는 점도 푸르지 않게
+os.makedirs(MC+'/textures/particle',exist_ok=True)
+for i,pts in enumerate((((3,5),(4,5),(3,6),(4,6)),((2,5),(5,5),(3,6),(4,6)),((1,4),(6,4),(3,6),(4,6)),((3,6),(4,6)))):
+    im=Image.new('RGBA',(8,8)); [im.putpixel(q,(222,232,240,210)) for q in pts]; im.save(MC+f'/textures/particle/splash_{i}.png')

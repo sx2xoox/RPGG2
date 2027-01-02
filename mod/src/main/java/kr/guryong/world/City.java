@@ -39,7 +39,7 @@ final class City {
         t.bp.built.add(new Blueprint.Built("낙안 문루" + rot, x + t.sx, Y, z + t.sz, hw, 5, t.bp.hash)); t.bp.hash = h0; t.reserve(x - 14, z - 14, x + 14, z + 14);
     }
     void gwana() {
-        t.reserve(-52, -116, 52, -20); for (int x = -30; x <= 30; x++) for (int z = -66; z <= -22; z++) if (Math.abs(x) < 6 || Noise.rnd(x, z, 150) < .9 - Math.abs(x) / 44.0) t.set(x, Y - 1, z, b(Math.abs(x) < 3 ? "panseok" : "bakseok"));
+        t.reserve(-52, -116, 52, -20); for (int x = -30; x <= 30; x++) for (int z = -66; z <= -22; z++) if (Math.abs(x) < 6 || Noise.patch(x, z, 150) < 1.12 - Math.abs(x) / 34.0) t.set(x, Y - 1, z, b(Math.abs(x) < 3 ? "panseok" : "bakseok"));
         t.hall(0, -82, 0, spec("낙안 관아 정청").size(7, 4, 4, 5).stories(2).plat(2).roof("cheonggiwa").sign("gwana").steep(1.05, 1.6)); t.npc("gwanri", 0, 0, -2); t.furnish(14, 6, 8, 4); a.prop(-5, 0, -6, "hojeop", 0); a.prop(5, 0, -6, "geomga", 0);
         t.hall(-36, -56, 3, spec("낙안 관아 서행각").size(5, 1, 4, 3).shape(Shape.GABLE).ov(2).steep(.9, .3).porch(false)); a.prop(-6, 0, 0, "chaekjang", 0); a.prop(4, 0, 0, "gwejjak", 0); t.hall(36, -56, 1, spec("낙안 관아 동행각").size(4, 1, 5, 3).shape(Shape.GABLE).ov(2).steep(1, .3).porch(false).win("chang_grid")); a.prop(-6, 0, 0, "jimjak", 0); a.prop(6, 0, 0, "chaekjang", 0);
         t.hall(-30, -104, 0, spec("낙안 관아 내당").size(3, 2, 4, 3).col("brown").steep(1, .9)); t.hall(32, -104, 0, spec("낙안 관아 서고").size(4, 1, 3, 3).col("brown").shape(Shape.HIP).win("chang_grid").porch(false));

@@ -374,27 +374,49 @@ prop('bae','나룻배',[box((1,0,-14),(15,2,30),'#a'),box((-1,2,-12),(1,7,28),'#
 prop('yongseok','용맥 비석',[box((0,0,0),(16,3,16),'#s'),box((2,3,2),(14,5,14),'#s'),box((4,5,5),(12,28,11),'#s'),box((3,26,4),(13,30,12),'#s'),box((5,30,5.6),(11,32,10.4),'#s'),box((6,9,10.8),(10,23,11.4),'#j')],{'s':'panseok','j':'cheon_jade'},light=7,shape=[1,0,1,15,16,15])
 prop('gwihwan','귀환 향로',[box((-2,0,-2),(18,3,18),'#s'),box((0,3,0),(16,5,16),'#s'),box((2,8,2),(14,18,14),'#a'),box((.4,17,.4),(15.6,20,15.6),'#a'),box((2.4,19.4,2.4),(13.6,20.4,13.6),'#c'),box((3,5,3),(5.4,9,5.4),'#a'),box((10.6,5,3),(13,9,5.4),'#a'),box((3,5,10.6),(5.4,9,13),'#a'),box((10.6,5,10.6),(13,9,13),'#a'),box((-2,13,6),(2,23,10),'#a'),box((14,13,6),(18,23,10),'#a'),box((5,11,13.8),(11,16,14.8),'#j')],{'s':'gidan','a':'hwangdong','c':'sutbul','j':'cheon_jade'},light=15,shape=[0,0,0,16,16,16],smoke=True)
 # ───────── 식생·채집
-EDGE={'maple':(1,1,-1,-1),'zelk':(0,1,0,0),'needle':(2,-1,1,-1),'bamboo':(0,2,1,-1),'willow':(0,1,2,1),'plum':(0,0,1,0)}
+LEAF={  # 잎 한 장의 모양. a 밝은 데, b 바탕, c 그늘
+ 'maple':(['..a..','a.a.b','.aab.','aabbc','.bbc.','..c..'],['.a...','.aab.','aabb.','.abbc','..bc.','.b..c']),
+ 'zelk':(['.ab.','aabb','aabc','.bcc'],['.aa..','aabb.','.abbc','..cc.']),
+ 'needle':(['a...a..','.a.a..b','..ab.b.','a.abb..','.abbcb.','...bc..'],['..a..a.','a.a.b..','.aab..b','..abbb.','b.bbc..','...c...']),
+ 'bamboo':(['a.......','aab.....','.aabb...','...abbc.','.....bcc'],['.......a','.....aab','...aabb.','.abbbc..','bcc.....']),
+ 'willow':(['.a.','ab.','ab.','.bb','.bc','.bc','..c'],['.a.','.ab','.ab','bb.','bc.','bc.','c..']),
+ 'plum':(['.aa.','aaya','aybb','.bb.'],['.a.a.','aaabb','.ayb.','aabbb','.b.b.'])}
+def tidy(t,wrap,n=3):
+    """홀로 떨어진 점을 곁의 덩어리에 합친다."""
+    for _ in range(n):
+        P={(x,y):t.p[x,y] for x in range(t.w) for y in range(t.h)}
+        for (x,y),c in P.items():
+            q=[P.get(((x+a)%t.w,(y+b)%t.h) if wrap else (x+a,y+b),(0,0,0,0)) for a,b in((1,0),(-1,0),(0,1),(0,-1))]
+            if c[3] and c not in q: o=[v for v in q if v[3]] or [(0,0,0,0)]; t.p[x,y]=max(o,key=o.count) if len(o)>1 or not wrap else c
 def leaves(id,ko,cols,s,kind='zelk',hole=0,**k):
-    """잎을 낱장이 아니라 뭉치로 칠한다. 뭉치마다 위는 밝고 밑은 그늘, 가장자리 톱니만 나무마다 다르다."""
-    R=ramp(cols[1]); R=[hx(cols[0]),mix(cols[0],cols[1],.55),hx(cols[1]),hx(cols[2])]; t=Tex(16,16,R[0],s); E=EDGE[kind]
-    rx,ry={'needle':(5,3),'bamboo':(6,2.6),'willow':(3,6)}.get(kind,(4.8,4.2)); C=((3,12),(11,14),(7,7),(15,6),(1,3),(10,1))
-    for n,(cx,cy) in enumerate(C):
-        for dx in range(-8,9):
-            top=ry*math.sqrt(max(0,1-(dx/(rx+.5))**2)); 
-            if abs(dx)>rx: continue
-            up=round(top-(E[(dx+n)%4]*.5)); dn=round(top*.8+E[(dx+n+2)%4]*.5)
-            for dy in range(-up,dn+1):
-                q=(dy+up)/max(1,up+dn); t.wput(cx+dx,cy+dy,R[3] if q<.24 and abs(dx)<rx*.75 else R[2] if q<.62 else R[1])
-        t.rect(0,0,0,0,R[0])
-    if kind=='plum':
-        for x,y in((3,9),(12,11),(7,4),(14,3)): t.wput(x,y,'#d8a83e')
-    for i in range(hole):                                   # 하늘이 비치는 틈
-        x,y=(i*7+s*3)%16,(i*5+s)%16
-        for dx,dy in((0,0),(1,0),(0,1),(1,1),(2,1)): t.p[(x+dx)%16,(y+dy)%16]=(0,0,0,0)
-    t.save('block/'+id); 
-    e=[box((0,0,0),(16,16,16),'#a'),box((-3,1,8),(19,15,8.02),{'north':'#a','south':'#a'},rot=(0,45,0),uv={'north':[0,0,16,16],'south':[0,0,16,16]}),box((-3,1,8),(19,15,8.02),{'north':'#a','south':'#a'},rot=(0,-45,0),uv={'north':[0,0,16,16],'south':[0,0,16,16]}),box((1,8,-3),(15,8.02,19),{'up':'#a','down':'#a'},rot=(0,30,0),uv={'up':[0,0,16,16],'down':[0,0,16,16]})]
-    model(id,e,{'a':id},ao=True); wj('blockstates/'+id,{'variants':{'':[{'model':f'{NS}:block/{id}'},{'model':f'{NS}:block/{id}','y':90},{'model':f'{NS}:block/{id}','y':180}]}}); item(id); reg(id,'leaves',ko,sound='grass',**k)
+    """속은 잎으로 빽빽한 덩어리, 바깥으로 드러난 면에는 잎다발이 돋는다. 잎은 한 장씩 그리되 뒤는 어둡고 앞은 밝다."""
+    c0,c1,c2=map(hx,cols); deep=mix(mul(c0,.84),(30,36,60),.12); R=[deep,c0,mix(c0,c1,.55),c1,mix(c1,c2,.55),c2]; G=LEAF[kind]; r=__import__('random').Random(s*31+5)
+    def leaf(t,x,y,lv,wrap):
+        g=G[r.randrange(len(G))]; t.art(x-len(g[0])//2,y-len(g)//2,g,{'a':R[min(5,lv+1)],'b':R[lv],'c':R[max(0,lv-1)],'y':'#d8a83e' if lv>=3 and r.random()<.45 else R[min(5,lv+1)]},wrap=wrap,flip=r.random()<.5)
+    t=Tex(16,16,R[0],s)
+    for lv,n in((1,13),(2,9),(3,5)):
+        for q in range(n): leaf(t,round((q*7.3+lv*5)%16),round((q*16/n+lv*3+r.random()*2)%16),lv,True)
+    tidy(t,True); t.save('block/'+id)
+    R[1]=mix(c0,c1,.30); t=Tex(32,32,None,s); dn=1.22 if kind=='willow' else 1
+    for lv,n,rad in((1,30,10.2),(2,24,8.8),(3,17,7.0),(4,8,5.0)):   # 해바라기 씨처럼 고르게 퍼뜨린다
+        for q in range(n): a=q*2.39996+lv; d=rad*math.sqrt((q+.6)/n); leaf(t,round(11.5+math.cos(a)*d-(lv-2)*.7),round(11.5+math.sin(a)*d*dn-(lv-2)*1.3),lv,False)
+    for y in range(32):
+        for x in range(32):
+            if x>23 or y>23: t.p[x,y]=(0,0,0,0)
+    tidy(t,False); t.save('block/'+id+'_tuft')
+    U=[0,0,12,12]; V=[12,0,0,12]; names=[]
+    for m,(du,dv,g) in enumerate(((0,0,1),(5,-4,-1),(-5,3,1))):   # 다발 자리를 어긋나게 한 세 벌을 섞어 바둑판처럼 보이지 않게 한다
+        e=[box((0,0,0),(16,16,16),'#a')]
+        for n,f in e[0]['faces'].items(): f['cullface']=n
+        def sheet(side,a,b,fs,rot): x=box(a,b,'#t',faces=fs,rot=rot,uv={fs[0]:U,fs[1]:V},shade=False); [f.update(cullface=side) for f in x['faces'].values()]; e.append(x)
+        x0,x1,y0,y1=-4+du,20+du,-4+dv,20+dv
+        sheet('north',(x0,y0,-1.5),(x1,y1,-1.48),('north','south'),(14,0,9*g)); sheet('south',(x0,y0,17.5),(x1,y1,17.52),('south','north'),(-14,0,-9*g)); sheet('east',(17.5,y0,x0),(17.52,y1,x1),('east','west'),(9*g,0,14)); sheet('west',(-1.5,y0,x0),(-1.48,y1,x1),('west','east'),(-9*g,0,-14))
+        sheet('up',(x0,17,y0),(x1,17.02,y1),('up','down'),(9,31*g,7)); sheet('down',(x0,-1,y0),(x1,-.98,y1),('down','up'),(-8,31*g,6))
+        sheet('up',(x0,3,8),(x1,27,8.02),('north','south'),(8,24*g,0)); sheet('up',(-4,3,8-du),(20,27,8.02-du),('north','south'),(-8,-66*g,0))
+        for side in('north','south','east','west'):
+            a={'north':((8+du,y0,-10),(8.02+du,y1,14),('east','west')),'south':((8-du,y0,2),(8.02-du,y1,26),('east','west')),'east':((2,y0,8+du),(26,y1,8.02+du),('north','south')),'west':((-10,y0,8-du),(14,y1,8.02-du),('north','south'))}[side]; sheet(side,*a,(0,(18 if side in('north','east') else -18)*g,0))
+        names.append(id+('' if m==0 else f'_{m}')); model(names[-1],e,{'a':id,'t':id+'_tuft'})
+    wj('blockstates/'+id,{'variants':{'':[{'model':f'{NS}:block/{n}',**({'y':y} if y else {})} for n in names for y in(0,90,180,270)]}}); item(id); reg(id,'leaves',ko,sound='grass',**k)
 leaves('danpung_red','붉은 단풍잎',('#7e2418','#b03a21','#d8643a'),1,'maple',3,fall='#c04526'); leaves('danpung_orange','주황 단풍잎',('#a0541b','#cf7f27','#eaae4c'),2,'maple',3,fall='#d8892c'); leaves('danpung_yellow','노란 단풍잎',('#a07c22','#d0aa38','#eed46c'),3,'zelk',3,fall='#dcb83e'); leaves('solip','솔잎',('#1f3a2a','#315838','#4c7a50'),4,'needle',3); leaves('daeip','댓잎',('#42693a','#64934a','#92c066'),5,'bamboo',4,fall='#7ba650'); leaves('maehwa','매화',('#b98790','#ebc6ca','#fdf2f0'),6,'plum',4,fall='#f0d0d4'); leaves('beodeul','버들잎',('#5c7d3d','#84a656','#b0ca7a'),7,'willow',4); leaves('neutip','느티나무 잎',('#48622f','#6a8944','#8dab5c'),41,'zelk',3)
 R=ramp('#6c9a48'); t=Tex(16,16,'#6c9a48'); col=[0,1,1,2,2,3,3,2,2,2,2,1,1,1,0,0]
 for x in range(16): t.rect(x,0,1,16,R[col[x]])

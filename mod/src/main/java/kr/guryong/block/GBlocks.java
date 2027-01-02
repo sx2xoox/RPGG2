@@ -24,6 +24,8 @@ public final class GBlocks {
     public static final Map<String, Block> ALL = new LinkedHashMap<>();
     public static final Map<Block, String> NODES = new HashMap<>();
     public static final Map<Block, Integer> FALLING = new HashMap<>();
+    /** 바람에 흔들리는 것: 1 잎, 2 풀. */
+    public static final Map<Block, Integer> SWAY = new HashMap<>();
 
     public static Block get(String id) { Block b = ALL.get(id); if (b == null) throw new IllegalArgumentException("없는 블록: " + id); return b; }
     public static BlockState st(String id) { return get(id).defaultBlockState(); }
@@ -42,14 +44,14 @@ public final class GBlocks {
             VoxelShape shape = Block.box(v[0], v[1], v[2], v[3], v[4], v[5]);
             Block b = switch (type) {
                 case "cube" -> new Block(p); case "roof" -> new Roof(p); case "hip" -> new Hip(p); case "ridge" -> new Ridge(p);
-                case "axis" -> new Panel(p, shape); case "prop" -> new Prop(p, shape, o.has("smoke")); case "post", "plant", "leaves" -> new Plain(p, shape);
+                case "axis" -> new Panel(p, shape); case "prop" -> new Prop(p, shape, o.has("smoke")); case "leaves" -> new Leaf(p, shape); case "post", "plant" -> new Plain(p, shape);
                 case "column" -> new Column(p, shape); case "fence" -> new FenceBlock(p); case "slab" -> new SlabBlock(p); case "stairs" -> new Stairs(get(o.get("of").getAsString()).defaultBlockState(), p);
                 default -> throw new IllegalStateException(type);
             };
             Registry.register(BuiltInRegistries.BLOCK, key, b); ALL.put(id, b);
             ResourceKey<Item> ik = ResourceKey.create(Registries.ITEM, Guryong.id(id));
             Registry.register(BuiltInRegistries.ITEM, ik, new BlockItem(b, new Item.Properties().setId(ik).useBlockDescriptionPrefix()));
-            if (o.has("node")) NODES.put(b, id);
+            if (o.has("node")) NODES.put(b, id); if (type.equals("leaves")) SWAY.put(b, 1); else if (type.equals("plant")) SWAY.put(b, 2);
             if (o.has("fall")) FALLING.put(b, Integer.parseInt(o.get("fall").getAsString().substring(1), 16));
         }
     }
@@ -64,6 +66,8 @@ public final class GBlocks {
             if (c != null && r.nextInt(26) == 0 && l.isEmptyBlock(p.below())) l.addParticle(new net.minecraft.core.particles.DustParticleOptions(c, 0.9f), p.getX() + r.nextDouble(), p.getY() - .1, p.getZ() + r.nextDouble(), .02, -.04, .01);
         }
     }
+    /** 잎끼리 맞닿은 면은 그리지 않는다. */
+    public static final class Leaf extends Plain { public Leaf(Properties p, VoxelShape s) { super(p, s); } @Override protected boolean skipRendering(BlockState s, BlockState o, Direction d) { return o.getBlock() instanceof Leaf; } }
     /** 기둥. 벽이 닿는 쪽에 문설주를 붙여 틈을 메운다. */
     public static final class Column extends Plain {
         public Column(Properties p, VoxelShape s) { super(p, s); registerDefaultState(stateDefinition.any().setValue(FenceBlock.NORTH, false).setValue(FenceBlock.EAST, false).setValue(FenceBlock.SOUTH, false).setValue(FenceBlock.WEST, false)); }
