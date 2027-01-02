@@ -14,7 +14,7 @@ layout(std140) uniform Bit {
     vec4 Tone;     // 색 기운, w 채도
     vec4 Opt;      // 품질, 사람 그림자 수, 지도에서 가장 높은 곳, 물속인지
     vec4 Orb;      // 하늘에 뜬 해의 방향, w 별
-    vec4 Body[32]; // 둘씩: 가운데와 반지름, 반높이
+    vec4 Body[32]; // 둘씩: 가운데와 반지름, 반높이. Body[1].w는 하늘이 흐린 정도
 };
 #ifdef RENDERPEARL_DEPTH_IS_ZERO_TO_ONE
 #define GU_Z(d) (d)

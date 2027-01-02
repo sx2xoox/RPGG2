@@ -33,7 +33,7 @@ void main() {
             }
         }
     }
-    c += texture(NearSampler, texCoord).rgb * 0.75 + texture(WideSampler, texCoord).rgb * 0.95;
+    vec3 glow = texture(NearSampler, texCoord).rgb * 0.75 + texture(WideSampler, texCoord).rgb * 0.95; c += glow / (1.0 + 0.5 * glow) * (1.0 - 0.55 * min(c, 1.0));
     // 색 다듬기: 기운, 채도, 밝은 곳은 부드럽게 눌러 날아가지 않게
     c *= Tone.rgb * (1.0 + 0.30 * Dim.w); float g = dot(c, vec3(0.30, 0.59, 0.11)); c = max(mix(vec3(g), c, Tone.w), 0.0); c = mix(c, c * c * (3.0 - 2.0 * min(c, 1.0)), 0.22); vec3 over = max(c - 0.78, 0.0); c = min(c, 0.78) + over / (1.0 + over * 2.6);
     vec2 v = texCoord * 2.0 - 1.0; c *= 1.0 - 0.13 * smoothstep(0.7, 1.95, dot(v, v));

@@ -21,9 +21,9 @@ vec3 skyColor(vec3 d, bool rich) {
         c = mix(c, mix(vec3(1.0, 0.97, 0.88), vec3(1.0, 0.64, 0.40), dusk), smoothstep(0.99905, 0.99925, sd) * clear);
         if (night > 0.01) { float disc = smoothstep(0.99885, 0.99900, md); vec3 u = normalize(cross(-Orb.xyz, vec3(0, 1, 0))), v = cross(u, -Orb.xyz); vec2 m = vec2(dot(d, u), dot(d, v)) * 42.0; float sea = smoothstep(0.50, 0.56, vnoise(m + 3.0)) * 0.13; c += vec3(0.55, 0.66, 0.85) * (pow(md, 60.0) * 0.16 + pow(md, 700.0) * 0.16) * night * clear; c = mix(c, vec3(0.96, 0.95, 0.88) * (1.0 - sea), disc * night * clear); }
         if (d.y > 0.0) {   // 붓으로 쓸어 놓은 구름
-            vec2 q = d.xz / (d.y + 0.16) * vec2(0.95, 1.5) + vec2(Cam.w * 0.0055, Cam.w * 0.0018); float n = fbm(q, 5), edge = mix(0.56, 0.30, rain);
+            vec2 q = d.xz / (d.y + 0.16) * vec2(0.95, 1.5) + vec2(Cam.w * 0.0055, Cam.w * 0.0018); float n = fbm(q, 5), gloom = Body[1].w, edge = mix(0.56, 0.30, max(rain, gloom * 0.75));
             float cov = smoothstep(edge, edge + 0.17, n), thick = smoothstep(edge + 0.06, edge + 0.30, fbm(q + normalize(Orb.xz + 1e-5) * 0.16, 4));
-            vec3 top = mix(mix(vec3(1.0, 0.99, 0.96), vec3(1.0, 0.76, 0.60), dusk), vec3(0.20, 0.24, 0.34), night), low = mix(mix(Zen.rgb, hor, 0.5) * 0.92, vec3(0.10, 0.13, 0.20), night * 0.8); top = mix(top, hor * 0.85, rain);
+            vec3 top = mix(mix(vec3(1.0, 0.99, 0.96), vec3(1.0, 0.76, 0.60), dusk), vec3(0.20, 0.24, 0.34), night), low = mix(mix(Zen.rgb, hor, 0.5) * 0.92, vec3(0.10, 0.13, 0.20), night * 0.8); top = mix(mix(top, hor * 1.10, gloom), hor * 0.85, rain);
             c = mix(c, mix(top, low, thick * 0.5), cov * smoothstep(0.03, 0.26, d.y) * 0.85);
         }
     }

@@ -24,16 +24,16 @@ void main() {
         float open = smoothstep(2.0, 12.0, sky) * Mist.w, ndl = dot(n, Sun.xyz), l = leaf ? 0.74 + 0.26 * max(ndl, 0.0) : any ? smoothstep(-0.45, 0.35, ndl) : smoothstep(0.02, 0.28, ndl);
         if (l > 0.0 && Sun.w > 0.01 && open > 0.0) { float e = smoothstep(REACH, REACH - 50.0, max(abs(rel.x), abs(rel.z))); if (e > 0.0) { float v = sunlight(leaf ? q + Sun.xyz * 1.6 : q, Sun.xyz, Opt.x > 1.5 ? 96 : 48); if (leaf) v = 0.38 + 0.62 * v; if (v > 0.0 && dist < 60.0) v *= bodyShade(q, Sun.xyz); l *= mix(1.0, v, e); } } 
         if (any) l = 0.30 + 0.70 * l;
-        vec3 sunlit = mix(Dim.rgb, Lit.rgb, l); c *= mix(vec3(1.0), mix(vec3(0.92), sunlit, Sun.w), open);
-        if (leaf) c *= 1.12 + Lit.rgb * 0.34 * l * pow(max(dot(dir, Sun.xyz), 0.0), 3.0) * Sun.w;
-        c *= mix(1.0, mi.g, leaf ? 0.38 : 0.72);
+        vec3 sunlit = mix(Dim.rgb, Lit.rgb, l); c *= mix(vec3(Mist.w > 0.5 ? 1.20 : 1.0), mix(vec3(0.92), sunlit, Sun.w), open);
+        if (leaf) c *= 1.0 + Lit.rgb * 0.26 * l * pow(max(dot(dir, Sun.xyz), 0.0), 3.0) * Sun.w;
+        c *= mix(1.0, mi.g, leaf ? 0.38 : pul ? 0.25 : 0.72);
         if (Zen.w > 0.01 && !any && !leaf && n.y > 0.8 && open > 0.9) {   // 비에 젖은 바닥: 물이 고인 데는 하늘이 비친다
             vec2 w = (floor((rel.xz + Cam.xz) * 16.0) + 0.5) / 16.0; float pool = smoothstep(0.52, 0.66, vnoise(w * 0.32) * 0.7 + vnoise(w * 1.1) * 0.3), fr = 0.10 + 0.75 * pow(1.0 - abs(dir.y), 3.0); c *= 1.0 - 0.20 * Zen.w;
             c = mix(c, mix(Haze.rgb, Zen.rgb, 0.35), Zen.w * fr * mix(0.18, 0.80, pool));
         }
-        float b = blk / 15.0, dark = max(night, 1.0 - open); c *= 1.0 + vec3(0.95, 0.48, 0.05) * b * b * dark;
+        float b = blk / 15.0, dark = max(night, 1.0 - open); c *= 1.0 + vec3(0.95, 0.48, 0.05) * b * b * dark * (blk >= 15.0 ? 0.15 : 1.0);
         if (Mist.w < 0.5) c *= mix(vec3(0.56, 0.62, 0.74), vec3(1.22, 1.08, 0.90), any ? 0.62 : smoothstep(0.0, 0.85, b));   // 하늘이 없는 곳은 등불 둘레만 밝다
-        if (blk >= 15.0) emit = smoothstep(0.42, 0.8, max(c.r, c.g)) * mix(0.25, 1.0, dark);
+        if (blk >= 15.0) emit = smoothstep(0.42, 0.8, max(c.r, c.g)) * mix(0.22, 0.55, dark);
         if (paper && night > 0.0) {   // 집마다 불 켠 데가 다르고, 밤이 깊으면 하나둘 꺼진다
             vec3 w = floor((rel + Cam.xyz - n * 0.3) / vec3(11.0, 7.0, 11.0)); float h = fract(sin(dot(w, vec3(12.9898, 78.233, 37.719))) * 43758.5453), on = step(h, mix(0.9, 0.5, smoothstep(0.75, 0.98, -Orb.y))) * smoothstep(0.15, 0.55, night);
             c = mix(c, vec3(1.0, 0.70, 0.37) * (0.80 + 0.12 * fract(h * 7.0)), on * 0.9); emit = max(emit, on * 0.55);
