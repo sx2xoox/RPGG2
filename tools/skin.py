@@ -76,7 +76,10 @@ def mossy(a,n,seed,at=None):
     """이끼. 틈을 따라 번지고 위쪽 가장자리만 밝다. 팔레트 뒤에 이끼 다섯 색을 덧댄다."""
     f=np.zeros(a.shape); r=random.Random(seed)
     for x,y in scatter(n,seed,9): k=r.uniform(3.2,5.6); f=np.maximum(f,1-np.hypot(((XX-x+N/2)%N-N/2)/k,((YY-y+N/2)%N-N/2)/(k*.72)))
-    if at is not None: f=f+np.where((at<1.2)&(f>.02),.3,0)
+    if at is None:       # 줄눈까지 몇 칸인가
+        line=a==LINE; at=np.full(a.shape,9.); near=line
+        for k in range(1,6): at[near&(at>8)]=k-1; near=near|np.roll(near,1,0)|np.roll(near,-1,0)|np.roll(near,1,1)|np.roll(near,-1,1)
+    f=f+np.where((at<1.2)&(f>.02),.3,0)-np.clip(at-2,0,4)*.22
     m=f>.12; up=m&~np.roll(m,1,0); dn=m&~np.roll(m,-1,0); b=a.copy(); b[m]=MO+BASE; b[m&(f>.55)]=MO+DIM; b[dn]=MO+SHADE; b[up]=MO+LIGHT; return b
 # ── 땅
 def dirt(name,c,seed,clods=9,var=0,peb=None,van=True,soft=.6,keep=False,big=3.4):
@@ -95,7 +98,7 @@ def edge(top,c,name,body='#85603f',over=None,long=False,seed=1):
         a[k:k+2,x]=np.minimum(a[k:k+2,x],SHADE) if k<N-2 else a[k:k+2,x]
     o=tidy(o); put(name,np.where(o>=0,o+base,a),P+pal(c,.6),True)
     if over: put(over,o,pal('#b4b4b4',.6),True)
-def turf(name,seed,c='#b4b4b4',soft=.34,n=11):
+def turf(name,seed,c='#b4b4b4',soft=.26,n=11):
     """위에서 본 풀밭. 고른 바탕에 포기 몇 개만 눕혀 그린다. 포기마다 볕 받는 잎과 그늘진 밑동이 한 덩어리다."""
     a=grid(); r=random.Random(seed)
     for k,(x,y) in enumerate(scatter(n,seed,8.2)):
@@ -123,7 +126,7 @@ def cobble(name,c,nx,ny,seed,var=0,moss=0,van=True,gap=.62,soft=.8):
     if moss: a=mossy(a,moss,seed+var,e); P=P+MOSS
     put(name,tidy(a),P,van)
 def column(name,c,seed,nx=4,gap=.6):
-    a,_,_=stones(points(nx,2,seed,0,.3,True),1.,.30,gap=gap,bevel=1.3,seed=seed); put(name,tidy(a),pal(c,.85),True)
+    a,_,_=stones(points(nx,2,seed,0,.3,True),1.,.30,gap=gap,bevel=1.3,seed=seed); put(name,tidy(a),pal(c,.62),True)
 # ── 나무
 def bark(name,c,seed,ring,birch=False):
     if birch:
@@ -176,7 +179,7 @@ def tiles(name,c,moss=0,seed=0):
             elif k in(0,1) and 3<=q<13: v=min(LIGHT,v+1)
             a[y,x]=v
     P=pal(c); a=tidy(a)
-    if moss: a=mossy(a,moss,seed); P=P+MOSS
+    if moss: a=mossy(a,moss,seed); P=P+pal("#4f5d3a",.6)
     put(name,a,P)
     x,y=XX-15.5,YY-15.5; d=np.hypot(x,y); th=np.arctan2(y,x); a=grid(SHADE); a[d<15.8]=BASE; a[(d<15.8)&(x+y*1.2<-12)]=LIGHT; a[(d>12)&(d<13.2)]=LINE; f=d<12; a[f]=SHADE     # 수막새: 연꽃 여덟 잎
     p=(th*8/(2*math.pi))%1; pe=np.abs(p-.5); a[f&(d>4.6)&(d<10.8)&(pe<.40-.16*np.abs(d-7.6)/3.2)]=BASE; a[f&(d>7.4)&(d<10)&(pe<.16)]=LIGHT; a[f&(d>4.6)&(d<10.8)&(pe>.44)]=LINE; a[d<4.2]=DIM; a[d<3.2]=LIGHT; a[d<1.3]=SHADE
@@ -227,19 +230,18 @@ def slab(name,c,seed,moss=0):
     a=tidy(a); P=pal(c,.7)
     if moss: a=mossy(a,moss,seed); P=P+MOSS
     put(name,a,P)
-def plaster(name,c,old=False,straw=False,seed=1):
+def plaster(name,c,old=(),straw=False,seed=1):
     """회벽: 흙손이 지나간 넓은 호. 낡은 것은 금이 가고 떨어진 데로 흙벽이 보인다."""
     a=grid(); P=pal(c,.34)+pal('#a98a60',.7)
-    for cx,cy,R,a0,a1,v in((4,40,26,-80,-38,LIGHT),(40,10,24,120,165,DIM),(10,-10,24,35,80,DIM),(36,46,22,-150,-105,LIGHT)):
-        for k in range(200):
-            t=math.radians(a0+(a1-a0)*k/199); x,y=int(cx+R*math.cos(t)),int(cy+R*math.sin(t))
-            if 0<=x<N and 0<=y<N-1: a[y:y+1,x]=v
+    for k,(x,y,l) in enumerate(((2,4,13),(18,9,11),(6,15,10),(21,21,9),(9,26,12))):
+        for i in range(l): a[int(y+1.6*math.sin(i/l*math.pi)),(x+i)%N]=LIGHT if k%2 else DIM
     if straw:
         for x,y in scatter(9,seed,8): s=random.Random(int(x*99)).choice((-.5,.5,0)); streak(a,int(x),int(y),6,LIGHT,slope=s); streak(a,int(x),int(y)+1,6,SHADE,slope=s)
-    if old:
+    if 'crack' in old:
         x=22
         for y in range(0,19): x+=(0,-1,0,0,1,-1,0,-1)[y%8]; a[y,x]=5+LINE; a[y,x+1]=LIGHT
         for k,x in enumerate(range(17,27)): a[10+k//2,x]=5+SHADE
+    if 'hole' in old:
         f=np.hypot((XX-3)/12,(YY-33)/11)+.09*np.sin(XX*1.1)+.07*np.sin(YY*1.4); m=f<1; a[m]=5+BASE; a[m&(f>.86)]=5+SHADE; a[(f>=1)&(f<1.1)]=LIGHT
         for x,y in((2,26),(6,29),(1,30)): streak(a,x,y,4,5+DIM,slope=.3)
     put(name,tidy(a),P)
@@ -399,6 +401,14 @@ def fringe(name,c,seed,kind,soft=.5):
                 if v<2 or math.hypot(x,y)<13: ell(a,x if v<2 else x*.3+2,y,1.6,1.2,0)
         put(f'{name}_{v}',tidy(a,wrap=False),pal(c,soft))
 
+def lava(name,w,flow,time):
+    """느리게 뒤엉키는 쇳물. 굳어 가는 데는 검붉고 갈라진 데는 노랗다."""
+    import json
+    y,x=np.mgrid[0:w,0:w]/w*2*math.pi; F=[]; C=np.array([hx(c) for c in('#7e2413','#b83a18','#dd5a20','#f58a34','#ffc864')],'uint8')
+    for k in range(16):
+        t=k/16*2*math.pi; yy=y-t if flow else y; f=np.sin(x+1.3*np.sin(yy+(0 if flow else t))+.5)+.8*np.sin(2*yy+1.1*np.sin(x*2-(0 if flow else t)))+.55*np.sin(x*3+yy*2+1.4*np.sin(yy*2+(0 if flow else t)))
+        g=np.abs(f); F.append(C[tidy(np.where(g<.10,4,np.where(g<.26,3,np.where(f>1.25,0,np.where(f>.35,1,2)))))])
+    Image.fromarray(np.concatenate(F)).save(os.path.join(VAN,name+'.png')); json.dump({'animation':{'frametime':time}},open(os.path.join(VAN,name+'.png.mcmeta'),'w'))
 def own():
     """우리 블록."""
     planks('maru','#8a5f3c',4,1); planks('maru_old','#6d5a47',4,2); planks('panja','#5d3b26',4,3,True); planks('panja_red','#7a3326',4,4,True); planks('seokkarae','#6b4429',2,5); planks('bo','#4e3221',1,8); planks('sal','#5a3a26',1,11)
@@ -408,7 +418,7 @@ def own():
     for v in range(3):
         s='' if v==0 else f'_{v}'
         dressed('gidan'+s,'#a9a49a',ASH[v],1+v); dressed('gidan_moss'+s,'#918f84',ASH[v],4+v,4); dressed('bakseok'+s,'#9b958b',PAV[v],7+v); dressed('bakseok_moss'+s,'#86857b',PAV[v],10+v,4); slab('panseok'+s,'#b1aca1',3+v); slab('panseok_moss'+s,'#97958a',6+v,3)
-    plaster('hoe','#e6ddc9'); plaster('hoe_old','#c4b9a2',True); plaster('hwangto','#b98d5c',straw=True); paper('hanji','#e9dfc6'); glowpaper('hanji_lit')
+    plaster('hoe','#e6ddc9'); plaster('hoe_old','#c4b9a2',('crack','hole')); plaster('hoe_old_1','#c4b9a2'); plaster('hoe_old_2','#c4b9a2',('crack',)); plaster('hwangto','#b98d5c',straw=True); paper('hanji','#e9dfc6'); glowpaper('hanji_lit')
     silk('deung_red','#c8372a','#c79a45'); silk('deung_blue','#33607a','#c79a45'); silk('deung_old','#8b6a52','#6b5a44'); metal('hwangdong','#c79a45'); metal('mussoe','#4a4843',3); onggi('onggi','#6e4026'); cords('susil','#b8322a')
     cloth('cheon_indigo','#33475f'); cloth('cheon_red','#9c3328'); cloth('cheon_hemp','#c9b48a'); cloth('cheon_jade','#4d8a78')
     ember('sutbul','#3a2418',2,4,('#ffc862','#f0803a','#c8481f')); ember('yongam','#2a2426',5,4,('#ffb04a','#f0702e','#c8411c')); bamboo('wangdae','#6c9a48')

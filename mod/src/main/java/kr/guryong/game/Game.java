@@ -37,7 +37,7 @@ public final class Game {
     public static void save(PlayerData d) { if (server != null && !d.uid.isEmpty()) write(dir().resolve("players/" + d.uid + ".json"), d); } static void saveAll() { for (Fighter f : all()) { f.d.hp = f.hp; f.d.qi = f.qi; save(f.d); } write(dir().resolve("world.json"), world); }
 
     public static void init() {
-        ServerLifecycleEvents.SERVER_STARTED.register(s -> { server = s; F.clear(); Combat.clear(); Spawner.reset(); Happen.clear(); Arrays.fill(Tower.ROOMS, null); WorldData w = read(dir().resolve("world.json"), WorldData.class); world = w == null ? new WorldData() : w; if (s.overworld().getChunkSource().getGenerator() instanceof GanghoGenerator) rules(s); });
+        ServerLifecycleEvents.SERVER_STARTED.register(s -> { server = s; trimmed.clear(); F.clear(); Combat.clear(); Spawner.reset(); Happen.clear(); Arrays.fill(Tower.ROOMS, null); WorldData w = read(dir().resolve("world.json"), WorldData.class); world = w == null ? new WorldData() : w; if (s.overworld().getChunkSource().getGenerator() instanceof GanghoGenerator) rules(s); });
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> { saveAll(); F.clear(); });
         ServerPlayConnectionEvents.JOIN.register((h, sender, s) -> join(h.getPlayer())); ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> quit(h.getPlayer()));
         ServerTickEvents.END_SERVER_TICK.register(s -> tick());
@@ -63,7 +63,7 @@ public final class Game {
     }
     static void region(Fighter f) {
         Region g = Spawner.region(f.p.level(), f.p.getX(), f.p.getZ()); if (!g.ko.equals(f.region)) { boolean first = f.region.isEmpty(); f.region = g.ko; if (g != Region.DEULPAN || !first) Net.msg(f.p, "region", Net.o("a", isTower(f.p.level()) ? "구룡탑" : g.ko, "b", isTower(f.p.level()) ? "층마다 다른 것이 산다" : g.sub, "lv", Spawner.levelAt(f.p.level(), f.p.getX(), f.p.getZ()))); if (f.d.seen.add(g.name()) && g != Region.DEULPAN) xp(f, (int) (Stats.xpNeed(Math.min(f.d.lv, g.level)) * .12)); f.recalc(); }
-        if (f.p.level() == server.overworld()) for (var e : marks().entrySet()) if (e.getKey().startsWith("yong.") && e.getValue().distToCenterSqr(f.p.position()) < 90) { String k = e.getKey().substring(5); if (f.d.yong.add(k)) { Net.msg(f.p, "title", Net.o("a", yongName(k), "b", "용맥 비석이 손길을 기억한다")); f.dirty = true; } f.d.lastYong = k; }
+        if (f.p.level() == server.overworld()) for (var e : marks().entrySet()) if (e.getKey().startsWith("yong.") && e.getValue().distToCenterSqr(f.p.position()) < 90) { String k = e.getKey().substring(5); trim(server.overworld(), e.getValue()); if (f.d.yong.add(k)) { Net.msg(f.p, "title", Net.o("a", yongName(k), "b", "용맥 비석이 손길을 기억한다")); f.dirty = true; } f.d.lastYong = k; }
         if (!f.d.pyoTo.isEmpty() && f.statT % 7 == 0) Desk.ambush(f);
     }
     public static String yongName(String k) { for (Region g : Region.values()) if (g.name().equalsIgnoreCase(k)) return g.ko; Sect s = Sect.of(k); return s != null ? s.ko : k; }
@@ -98,5 +98,11 @@ public final class Game {
         f.dead = false; for (GMob m : Combat.mobs(f.p.level(), f.p.position(), 46)) if (m.def.boss && m.fighting() && !m.has(GMob.SHADE)) { int n = Math.min(5, f.d.lost.merge(m.def.id, 1, Integer::sum)); f.d.lost.put(m.def.id, n); toast(f.p, m.def.ko + "의 수가 눈에 익는다 (" + n + "/5)"); break; }
         f.d.deaths++; f.downT = -1; f.cast = null; f.burnT = 0; f.p.removeAllEffects(); f.p.setDeltaMovement(Vec3.ZERO); Net.msg(f.p, "down", Net.o("t", 0)); Net.at(f.p, "pose", 0, 0, 0, 0, 0, ""); f.hp = f.st.hp;
         if (Tower.of(f) != null) { Tower.leave(f, Tower.of(f).lost()); f.hp = f.st.hp; return; } if (f.d.inRift) { Rift.fail(f); return; } long lose = Math.min(200, f.d.won / 20); f.d.won -= lose; BlockPos b = marks().get("yong." + f.d.lastYong); warp(f, server.overworld(), b == null ? marks().get("spawn") : b.offset(2, 0, 2)); if (!f.d.pyoTo.isEmpty()) { f.d.pyoTo = ""; f.d.add("jjim", -f.d.count("jjim")); toast(f.p, "들고 있던 짐을 잃어버렸다"); } Net.msg(f.p, "title", Net.o("a", "정신을 잃었다", "b", lose > 0 ? "주머니에서 " + lose + "냥이 비었다" : "용맥 비석 앞에서 눈을 떴다")); f.dirty = true;
+    }
+    static final Set<BlockPos> trimmed = new HashSet<>();
+    /** 예전에 만들어진 세계에서는 비석 위로 잎이 덮여 있을 수 있다. 사람 키 둘레의 잎만 걷는다. */
+    static void trim(net.minecraft.server.level.ServerLevel l, BlockPos c) {
+        if (!trimmed.add(c.immutable())) return;
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-4, 0, -4), c.offset(4, 4, 4))) if (l.getBlockState(p).getBlock() instanceof GBlocks.Leaf) { l.removeBlock(p, false); if (l.getBlockState(p.above()).is(net.minecraft.world.level.block.Blocks.SNOW)) l.removeBlock(p.above(), false); }
     }
 }

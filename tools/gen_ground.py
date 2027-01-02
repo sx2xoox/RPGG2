@@ -4,7 +4,7 @@ from pix import *
 OUT=os.path.join(ROOT,'mod/src/main/resources/assets/minecraft/textures/block')
 def save(t,n): os.makedirs(OUT,exist_ok=True); (t.im if isinstance(t,Tex) else t).save(os.path.join(OUT,n+'.png'))
 import skin; skin.land()          # 흙·돌·나무껍질·풀 그림은 skin.py에 있다
-# 물과 용암: 큰 물결 몇 줄이 느리게 흐른다
+# 물: 큰 물결 몇 줄이 느리게 흐른다
 def anim(n,frames,time):
     w=frames[0].w; im=Image.new('RGBA',(w,w*len(frames)))
     for i,f in enumerate(frames): im.paste(f.im,(0,i*w))
@@ -20,16 +20,7 @@ def water(w,flow):
         F.append(t)
     return F
 anim('water_still',water(16,False),5); anim('water_flow',water(32,True),2)
-def lava(w,flow):
-    F=[]; I,at=cells(w,w,6.4,7)
-    for f in range(16):
-        t=Tex(w,w,'#d8501f'); dy=f*w//16 if flow else 0
-        for x in range(w):
-            for y in range(w):
-                n=at(x,y-dy); g=(n+f//4)%4; edge=at(x+1,y-dy)!=n or at(x,y+1-dy)!=n; t.p[x,y]=hx('#ffd06a' if edge and g<2 else '#f79a3c' if edge else ('#e0602a','#d4501f','#e87030','#d4501f')[n%4])
-        F.append(t)
-    return F
-anim('lava_still',lava(16,False),6); anim('lava_flow',lava(32,True),3)
+skin.lava('lava_still',32,False,7); skin.lava('lava_flow',64,True,3)
 print(len([f for f in os.listdir(OUT) if f.endswith('.png')]),'장')
 
 # ── 풀 블록 윗면에 돋은 짧은 풀잎. 세 가지 무늬를 섞고 셋에 하나는 비워 둔다

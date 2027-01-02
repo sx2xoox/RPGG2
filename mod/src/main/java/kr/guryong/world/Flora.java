@@ -13,10 +13,12 @@ final class Flora {
     static BlockState log(Block k, Direction.Axis a) { return k.defaultBlockState().setValue(RotatedPillarBlock.AXIS, a); }
     static final int CELL = 6;
 
+    /** 용맥 비석 둘레. 도착하자마자 잎에 파묻히지 않게 비워 둔다. */
+    static boolean stone(Blueprint bp, int x, int z) { for (var e : bp.marks.entrySet()) if (e.getKey().startsWith("yong.") && Math.hypot(x - e.getValue().getX(), z - e.getValue().getZ()) < 9) return true; return false; }
     static void trees(Blueprint bp, int x0, int z0, Out o) {
         for (int cx = Math.floorDiv(x0 - 12, CELL); cx <= Math.floorDiv(x0 + 27, CELL); cx++) for (int cz = Math.floorDiv(z0 - 12, CELL); cz <= Math.floorDiv(z0 + 27, CELL); cz++) {
             int x = cx * CELL + (int) (rnd(cx, cz, 101) * CELL), z = cz * CELL + (int) (rnd(cx, cz, 102) * CELL); double k = rnd(cx, cz, 103), den = fbm(x / 48.0, z / 48.0, 2, 104) * .5 + .5; Region g = Region.at(x + 14 * val(x / 20.0, z / 20.0, 105), z + 14 * val(x / 20.0, z / 20.0, 106));
-            if (bp.isReserved(x, z) || Terrain.road(x, z)[0] < 5) continue; int y = Terrain.top(x, z); if (y < 63 || Terrain.shore(x, z) < 7 || Terrain.paddy(x, z) > .02 || Math.hypot(x - 425, z - 530) < 70) continue; double slope = Math.abs(Terrain.cell(x + 2, z) - Terrain.cell(x - 2, z)) + Math.abs(Terrain.cell(x, z + 2) - Terrain.cell(x, z - 2)); int s = hash(cx, cz, 107) & 0xffff;
+            if (bp.isReserved(x, z) || Terrain.road(x, z)[0] < 5 || stone(bp, x, z)) continue; int y = Terrain.top(x, z); if (y < 63 || Terrain.shore(x, z) < 7 || Terrain.paddy(x, z) > .02 || Math.hypot(x - 425, z - 530) < 70) continue; double slope = Math.abs(Terrain.cell(x + 2, z) - Terrain.cell(x - 2, z)) + Math.abs(Terrain.cell(x, z + 2) - Terrain.cell(x, z - 2)); int s = hash(cx, cz, 107) & 0xffff;
             switch (g) {
                 case JUKRIM -> { if (k < .32 + .66 * den && slope < 9) { grove(x, y, z, s, o); } }
                 case HONGYEOP -> { if (k < .18 + .6 * den && slope < 7) maple(x, y, z, s, o); else if (k > .94 && slope < 11) pine(x, y, z, s, o); }
